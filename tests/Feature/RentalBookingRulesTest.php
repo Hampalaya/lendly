@@ -184,12 +184,16 @@ class RentalBookingRulesTest extends TestCase
         $entry = RentalWaitlist::join($renter, $listing->id, $this->days());
         RentalWaitlist::join($renter, $listing->id, $this->days());
         $this->assertSame(1, RentalWaitlistEntry::count());
-        $this->assertSame(0, RentalWaitlist::notifyAvailable());
+        $this->artisan('rentals:process-reservations')
+            ->expectsOutput('Expired 0 unpaid reservations; sent 0 availability alerts.')->assertSuccessful();
+        $this->assertNull($entry->fresh()->notified_at);
         $this->actingAs($booking->renter);
         RentalLifecycle::cancel($booking, 'Changed plans');
-        RentalWaitlist::notifyAvailable();
+        $this->artisan('rentals:process-reservations')
+            ->expectsOutput('Expired 0 unpaid reservations; sent 1 availability alerts.')->assertSuccessful();
         $this->assertNotNull($entry->fresh()->notified_at);
-        $this->assertSame(0, RentalWaitlist::notifyAvailable());
+        $this->artisan('rentals:process-reservations')
+            ->expectsOutput('Expired 0 unpaid reservations; sent 0 availability alerts.')->assertSuccessful();
         $this->assertSame(1, $renter->notifications()->where('data->title', 'Your waitlisted dates are available')->count());
     }
 

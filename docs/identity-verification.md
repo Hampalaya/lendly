@@ -53,7 +53,7 @@ Install Tesseract with English language data to try name extraction locally. Put
 
 Weights come from [OpenCV Zoo YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) (MIT) and [OpenCV Zoo SFace](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface) (Apache 2.0). The setup script checks the published Git LFS SHA-256 IDs before accepting either model and saves their license texts alongside them. See [OpenCV's comparison documentation](https://docs.opencv.org/4.x/d0/dd4/tutorial_dnn_face.html) for algorithm details. Benchmark thresholds are not calibrated for photographs of Philippine IDs.
 
-Run the Laravel scheduler (`php artisan schedule:work` for local development, normal per-minute `schedule:run` cron in deployment). `identity:prune-documents` runs hourly and can be invoked manually. It cancels submissions older than 30 days and retries deletion of photos from decided/cancelled reviews. At the 30-day boundary photos immediately become inaccessible to the document endpoint; physical deletion runs on the next scheduler pass. Backups need their own expiry policy.
+Run the Laravel scheduler with `php artisan schedule:work` for local development. On Railway, the [web service starts the scheduler alongside the app](rental-booking-rules.md#availability-waitlist-and-scheduler) so it can access the same private files. `identity:prune-documents` runs hourly and can be invoked manually. It cancels submissions older than 30 days and retries deletion of photos from decided/cancelled reviews. At the 30-day boundary photos immediately become inaccessible to the document endpoint; physical deletion runs on the next scheduler pass. Backups need their own expiry policy.
 
 ## Privacy and account changes
 

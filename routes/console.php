@@ -10,9 +10,9 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('rentals:check-overdue')->everyMinute()->withoutOverlapping();
-Schedule::command('rentals:send-return-reminders')->daily();
-Schedule::command('identity:prune-documents')->hourly()->withoutOverlapping();
+Schedule::command('rentals:check-overdue')->everyMinute()->onOneServer()->withoutOverlapping();
+Schedule::command('rentals:send-return-reminders')->daily()->onOneServer();
+Schedule::command('identity:prune-documents')->hourly()->onOneServer()->withoutOverlapping();
 
 Artisan::command('rentals:process-reservations', function () {
     $expired = RentalPayments::expireReservations();
@@ -20,4 +20,4 @@ Artisan::command('rentals:process-reservations', function () {
     $this->info("Expired {$expired} unpaid reservations; sent {$notified} availability alerts.");
 })->purpose('Release expired reservations and notify rental waitlists');
 
-Schedule::command('rentals:process-reservations')->everyMinute()->withoutOverlapping();
+Schedule::command('rentals:process-reservations')->everyMinute()->onOneServer()->withoutOverlapping();

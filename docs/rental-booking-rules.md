@@ -24,12 +24,16 @@ Verified renters can join an exact-date/time waitlist from a request or saved ca
 
 When dates become available, eligible entries are notified in joining order, once per entry. These are availability alerts, not exclusive offers: they do not reserve dates, automatically book an item, move the requested dates or collect payment. The owner still reviews requests. Submitting a request for the same period removes its waitlist entry.
 
-Run Laravel’s scheduler continuously in development/hosting:
+For local development, run Laravel’s scheduler continuously:
 
 ```powershell
 php artisan schedule:work
 ```
 
 Every minute, `rentals:process-reservations` expires unpaid reservations and sends availability alerts. The existing overdue command also handles hourly deadlines. The task can be run manually with `php artisan rentals:process-reservations`.
+
+On Railway, the [Railpack start command](../railpack.json) starts the web app and `php artisan schedule:work` in the same service. Keep one web replica, leave the dashboard's custom start command unset so Railpack uses the repository configuration, and leave Serverless off. Use the database cache for scheduler locks during deployment overlap. Running the scheduler here lets `identity:prune-documents` access the same private upload directory as the web app.
+
+In the deployed **Lendly** service shell, run `php artisan schedule:list` to see registered tasks. In the Railway deployment logs, look for `Starting the Lendly scheduler.` and a completed `rentals:process-reservations` run each minute. To retest MT-18, put an eligible renter on the waitlist for blocked dates, cancel the booking that blocks them, and check for one availability alert and an updated cart label after the next scheduler run.
 
 Apply `database/migrations/2026_10_29_000001_add_rental_booking_rules.php` on other installations before serving the updated screens. It adds fields/tables and does not rewrite saved agreements or existing rental charges.
