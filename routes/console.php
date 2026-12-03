@@ -11,7 +11,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('rentals:check-overdue')->everyMinute()->onOneServer()->withoutOverlapping();
-Schedule::command('rentals:send-return-reminders')->daily()->onOneServer();
+Schedule::command('rentals:send-return-reminders')->dailyAt('08:00')->timezone('Asia/Manila')->onOneServer();
 Schedule::command('identity:prune-documents')->hourly()->onOneServer()->withoutOverlapping();
 
 Artisan::command('rentals:process-reservations', function () {

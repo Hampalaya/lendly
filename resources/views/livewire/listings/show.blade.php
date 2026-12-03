@@ -93,7 +93,7 @@
                             @foreach ($reviews as $review)
                                 <article class="py-5 last:pb-0">
                                     <div class="flex flex-wrap items-start justify-between gap-3">
-                                        <div><h3 class="text-sm font-semibold text-slate-800">{{ $review->rental->renter->name }}</h3><p class="mt-1 text-xs text-slate-500">{{ $review->created_at->format('M d, Y') }}</p></div>
+                                        <div><h3 class="text-sm font-semibold text-slate-800">{{ $review->rental->renter->name }}</h3><p class="mt-1 text-xs text-slate-500">{{ $review->created_at->copy()->setTimezone('Asia/Manila')->format('M d, Y') }}</p></div>
                                         <span class="flex items-center gap-0.5" role="img" aria-label="{{ $review->rating }} out of 5 stars">
                                             @for ($i = 1; $i <= 5; $i++)
                                                 <x-icon name="star" class="h-4 w-4 {{ $i <= $review->rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300' }}" aria-hidden="true" />
@@ -174,7 +174,8 @@
                     </dl>
                     <p class="mt-3 text-sm text-slate-600">Date availability only. Select exact start and return times in your request. Maximum {{ $listing->max_rental_duration_days }} rental days.</p>
                     @unless ($requestsOpen)<p role="status" class="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Requests are paused while this item is unavailable or awaiting return, inspection, and owner reopening.</p>@endunless
-                    <div class="mt-5" wire:key="availability-calendar-{{ $listing->id }}-{{ md5($bookedRanges->toJson().$reservedRanges->toJson().$listing->available_from?->toDateString().$listing->available_until?->toDateString().now('Asia/Manila')->toDateString().$listing->max_rental_duration_days.(int) $requestsOpen) }}" x-data="availabilityCalendar(@js($bookedRanges), @js($reservedRanges), @js($listing->available_from?->toDateString()), @js($listing->available_until?->toDateString()), @js(max(now('Asia/Manila')->toDateString(), $listing->available_from?->toDateString() ?? '')), @js($listing->max_rental_duration_days), @js($requestsOpen), @js($listing->allows_daily_rentals ? 'day' : 'hour'))">
+                    @php($todayInManila = now('Asia/Manila')->toDateString())
+                    <div class="mt-5" wire:key="availability-calendar-{{ $listing->id }}-{{ md5($bookedRanges->toJson().$reservedRanges->toJson().$listing->available_from?->toDateString().$listing->available_until?->toDateString().$todayInManila.$listing->max_rental_duration_days.(int) $requestsOpen) }}" x-data="availabilityCalendar(@js($todayInManila), @js($bookedRanges), @js($reservedRanges), @js($listing->available_from?->toDateString()), @js($listing->available_until?->toDateString()), @js(max($todayInManila, $listing->available_from?->toDateString() ?? '')), @js($listing->max_rental_duration_days), @js($requestsOpen), @js($listing->allows_daily_rentals ? 'day' : 'hour'))">
                         @if ($listing->price_per_hour && $listing->allows_daily_rentals)
                             <label class="mb-3 block text-sm font-medium text-slate-700">Calendar rental unit
                                 <select x-model="rentalUnit" @change="selectedStart = null; selectedEnd = null; selectionError = ''" class="mt-1 w-full rounded-lg border-slate-300"><option value="day">Daily rental</option><option value="hour">Hourly rental</option></select>

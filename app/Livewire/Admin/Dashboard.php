@@ -66,15 +66,16 @@ class Dashboard extends Component
             ->orderByDesc('created_at'), [], [])->paginate(10);
 
         $paidRentals = Rental::query()->whereNotNull('paid_at');
+        $currentMonth = now('Asia/Manila')->startOfMonth()->toImmutable();
 
         $revenueByMonth = (clone $paidRentals)
-            ->where('paid_at', '>=', now()->subMonths(5)->startOfMonth())
+            ->where('paid_at', '>=', $currentMonth->subMonths(5)->utc())
             ->get(['paid_at', 'commission_amount'])
-            ->groupBy(fn (Rental $rental) => $rental->paid_at->format('Y-m'))
+            ->groupBy(fn (Rental $rental) => $rental->paid_at->copy()->setTimezone('Asia/Manila')->format('Y-m'))
             ->map(fn ($group) => $group->sum('commission_amount'));
 
-        $monthlyRevenue = collect(range(5, 0))->map(function (int $monthsAgo) use ($revenueByMonth) {
-            $date = now()->subMonths($monthsAgo);
+        $monthlyRevenue = collect(range(5, 0))->map(function (int $monthsAgo) use ($revenueByMonth, $currentMonth) {
+            $date = $currentMonth->subMonths($monthsAgo);
             $key = $date->format('Y-m');
             $total = (float) ($revenueByMonth[$key] ?? 0);
 

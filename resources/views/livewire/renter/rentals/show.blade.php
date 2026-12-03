@@ -67,7 +67,7 @@
                         <x-badge :color="$rental->displayStatusColor()">{{ $rental->displayStatusLabel() }}</x-badge>
                     </div>
                     @if ($rental->archived_at)
-                        <p class="mt-3 text-sm text-slate-500">Archived on {{ $rental->archived_at->format('M d, Y') }}. This completed transaction remains in your rental history.</p>
+                        <p class="mt-3 text-sm text-slate-500">Archived on {{ $rental->archived_at->copy()->setTimezone('Asia/Manila')->format('M d, Y') }}. This completed transaction remains in your rental history.</p>
                     @endif
                     <div class="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
                         <div class="flex min-w-0 items-center gap-3">

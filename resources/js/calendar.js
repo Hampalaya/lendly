@@ -1,9 +1,10 @@
 document.addEventListener('alpine:init', () => {
-    Alpine.data('availabilityCalendar', (bookedRanges, reservedRanges = [], availableFrom = null, availableUntil = null, earliestDate, maximumDays = null, requestsOpen = true, rentalUnit = 'day') => ({
+    Alpine.data('availabilityCalendar', (todayDate, bookedRanges, reservedRanges = [], availableFrom = null, availableUntil = null, earliestDate, maximumDays = null, requestsOpen = true, rentalUnit = 'day') => ({
         maximumDays,
         requestsOpen,
         rentalUnit,
-        viewDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+        viewDate: new Date(todayDate.slice(0, 7) + '-01T00:00:00'),
+        today: new Date(todayDate + 'T00:00:00'),
         minimumDate: new Date(earliestDate + 'T00:00:00'),
         selectedStart: null,
         selectedEnd: null,
@@ -103,10 +104,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         isPast(date) {
-            if (!date) return false;
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            return date < today;
+            return !!date && date < this.today;
         },
 
         prevMonth() {

@@ -107,7 +107,7 @@ class ExchangeArrangements
 
     private static function displayTime(RentalExchangeSchedule $schedule): string
     {
-        return $schedule->scheduled_at->setTimezone(self::TIMEZONE)->format('M d, Y \a\t g:i A').' (Asia/Manila)';
+        return $schedule->scheduled_at->copy()->setTimezone(self::TIMEZONE)->format('M d, Y \a\t g:i A').' (Philippine time)';
     }
 
     private static function urlFor(Rental $rental, User $user): string

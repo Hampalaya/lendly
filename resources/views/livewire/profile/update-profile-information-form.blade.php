@@ -165,7 +165,7 @@ new class extends Component
             <p class="mt-4 text-sm font-semibold text-blue-700">{{ auth()->user()->isAdmin() ? 'Administrator' : 'Community member' }}</p>
             <h2 id="account-profile-name" class="mt-1 break-words text-2xl font-extrabold tracking-tight text-slate-900">{{ auth()->user()->name }}</h2>
             <p class="mt-1 break-all text-sm text-slate-600">{{ auth()->user()->email }}</p>
-            <p class="mt-1 text-sm text-slate-600">Member since {{ auth()->user()->created_at->format('M Y') }}</p>
+            <p class="mt-1 text-sm text-slate-600">Member since {{ auth()->user()->created_at->copy()->setTimezone('Asia/Manila')->format('M Y') }}</p>
             <div class="mt-3 flex flex-wrap justify-center items-center gap-2">
                 <label class="relative inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-100 focus-within:ring-4 focus-within:ring-blue-100">
                     <x-icon name="camera" class="h-4 w-4" aria-hidden="true" />

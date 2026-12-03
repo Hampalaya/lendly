@@ -40,7 +40,8 @@
                                 {{ $review->rating }} / 5
                             </p>
                         </div>
-                        <p class="mt-1 text-xs text-slate-400">{{ $review->type->label() }} · <time datetime="{{ $review->created_at->toDateString() }}">{{ $review->created_at->format('M d, Y') }}</time></p>
+                        @php($reviewDate = $review->created_at->copy()->setTimezone('Asia/Manila'))
+                        <p class="mt-1 text-xs text-slate-400">{{ $review->type->label() }} · <time datetime="{{ $reviewDate->toDateString() }}">{{ $reviewDate->format('M d, Y') }}</time></p>
                         @if ($review->comment !== null && $review->comment !== '')
                             <p class="mt-2 whitespace-pre-line break-words text-sm text-slate-600">{{ $review->comment }}</p>
                         @endif

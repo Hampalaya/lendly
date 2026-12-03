@@ -282,7 +282,7 @@
                                     </div>
                                     <div>
                                         <x-input-label required for="available_until" value="Available until" />
-                                        <x-text-input wire:model="available_until" id="available_until" type="date" required min="{{ now()->toDateString() }}" class="mt-1 block w-full" />
+                                        <x-text-input wire:model="available_until" id="available_until" type="date" required min="{{ now('Asia/Manila')->toDateString() }}" class="mt-1 block w-full" />
                                         <x-input-error :messages="$errors->get('available_until')" class="mt-2" />
                                     </div>
                                 </div>
@@ -398,7 +398,7 @@
                             @if ($price_per_week)<div><dt>Weekly Rate</dt><dd>&#8369;{{ number_format($price_per_week, 2) }}</dd></div>@endif
                             <div><dt>Security Deposit</dt><dd>&#8369;{{ number_format($security_deposit, 2) }}</dd></div>
                             <div><dt>Available Dates</dt><dd>{{ \Carbon\Carbon::parse($available_from)->format('M d, Y') }} &ndash; {{ \Carbon\Carbon::parse($available_until)->format('M d, Y') }}</dd></div>
-                            <div><dt>Available Hours</dt><dd>{{ \Carbon\Carbon::parse($available_time_from)->format('g:i A') }} &ndash; {{ \Carbon\Carbon::parse($available_time_until)->format('g:i A') }} (PH)</dd></div>
+                            <div><dt>Available Hours</dt><dd>{{ \Carbon\Carbon::parse($available_time_from)->format('g:i A') }} &ndash; {{ \Carbon\Carbon::parse($available_time_until)->format('g:i A') }} (Philippine time)</dd></div>
                             <div><dt>Maximum Rental</dt><dd>{{ $max_rental_duration_days }} {{ \Illuminate\Support\Str::plural('day', $max_rental_duration_days) }}</dd></div>
                             <div><dt>Availability</dt><dd>{{ $is_available ? 'Available for rent' : 'Currently unavailable' }}</dd></div>
                         </dl>

@@ -106,8 +106,8 @@
                                     <div><dt class="text-slate-500">Agreed {{ $rental->rental_unit === 'hour' ? 'hourly' : 'daily' }} rate</dt><dd class="mt-1 font-semibold">₱{{ number_format($rental->rental_unit === 'hour' ? (float) $rental->rental_fee / max(1, $rental->rental_hours) : $rental->agreedDailyRate(), 2) }}</dd></div>
                                     <div><dt class="text-slate-500">Commission rate</dt><dd class="mt-1 font-semibold">{{ number_format($rental->commission_rate, 2) }}%</dd></div>
                                     <div><dt class="text-slate-500">Days overdue</dt><dd class="mt-1 font-semibold">{{ $rental->currentOverdueDays() }}</dd></div>
-                                    <div><dt class="text-slate-500">Renter accepted terms</dt><dd class="mt-1 font-semibold">{{ $rental->rentalRequest?->renter_terms_accepted_at?->format('M d, Y g:i A') ?? 'Not recorded' }}</dd></div>
-                                    <div><dt class="text-slate-500">Owner accepted terms</dt><dd class="mt-1 font-semibold">{{ $rental->rentalRequest?->owner_terms_accepted_at?->format('M d, Y g:i A') ?? 'Not recorded' }}</dd></div>
+                                    <div><dt class="text-slate-500">Renter accepted terms</dt><dd class="mt-1 font-semibold">{{ $rental->rentalRequest?->renter_terms_accepted_at?->copy()->setTimezone('Asia/Manila')->format('M d, Y g:i A') ?? 'Not recorded' }}</dd></div>
+                                    <div><dt class="text-slate-500">Owner accepted terms</dt><dd class="mt-1 font-semibold">{{ $rental->rentalRequest?->owner_terms_accepted_at?->copy()->setTimezone('Asia/Manila')->format('M d, Y g:i A') ?? 'Not recorded' }}</dd></div>
                                 </dl>
                                 @if ($rental->cancellation_reason)
                                     <p class="mt-4 text-sm text-slate-600">Cancellation reason: {{ $rental->cancellation_reason }}</p>
@@ -120,7 +120,7 @@
                                             <dt class="text-slate-600">
                                                 <span class="absolute left-0 top-1.5 h-2.5 w-2.5 rounded-full {{ $date ? 'bg-blue-600 ring-4 ring-blue-50' : 'bg-slate-200 ring-4 ring-white' }}" aria-hidden="true">
                                                 </span>{{ $label }}</dt>
-                                            <dd class="text-xs font-medium {{ $date ? 'text-slate-800' : 'text-slate-400' }}">{{ $date?->format('M d, Y · g:i A') ?? 'Not recorded' }}</dd>
+                                            <dd class="text-xs font-medium {{ $date ? 'text-slate-800' : 'text-slate-400' }}">{{ $date?->copy()->setTimezone('Asia/Manila')->format('M d, Y · g:i A') ?? 'Not recorded' }}</dd>
                                         </div>
                                     @endforeach
                                 </dl>
@@ -172,7 +172,7 @@
                                                 @endif
                                                 <a href="{{ route('payment-proofs.show', $submission) }}" class="inline-flex min-h-10 items-center font-semibold text-blue-700">Download private payment proof</a>
                                                 @if ($submission->reviewed_at)
-                                                    <p class="text-slate-500">Reviewed by {{ $submission->reviewer->name }} · {{ $submission->reviewed_at->format('M d, Y · g:i A') }}</p>
+                                                    <p class="text-slate-500">Reviewed by {{ $submission->reviewer->name }} · {{ $submission->reviewed_at->copy()->setTimezone('Asia/Manila')->format('M d, Y · g:i A') }}</p>
                                                     <p class="whitespace-pre-line">{{ $submission->review_notes }}</p>
                                                 @endif
                                                 @if ($submission->status === 'pending')
@@ -246,7 +246,7 @@
                                 @forelse ($rental->conditionRecords as $record)
                                     <div class="mt-4 border-t border-slate-100 pt-4">
                                         <p class="text-sm font-semibold">{{ $record->type->label() }} · {{ $record->condition->label() }} · {{ $record->recordedBy->name }}</p>
-                                        <p class="mt-1 text-xs text-slate-500">Recorded on {{ $record->created_at->format('M d, Y g:i A') }}</p>
+                                        <p class="mt-1 text-xs text-slate-500">Recorded on {{ $record->created_at->copy()->setTimezone('Asia/Manila')->format('M d, Y g:i A') }}</p>
                                         <p class="mt-2 whitespace-pre-line text-sm text-slate-600">{{ $record->notes ?: 'No notes recorded.' }}</p>
                                         <p class="mt-1 text-sm text-slate-600">Damage recorded: {{ $record->has_damage ? 'Yes' : 'No' }}</p>
                                         <div class="mt-3 flex flex-wrap gap-3">
@@ -285,12 +285,12 @@
                                 @forelse ($rental->disputes as $dispute)
                                     <div class="mt-4 border-t border-slate-100 pt-4 text-sm">
                                         <p class="font-semibold">Dispute #{{ $dispute->id }} · {{ $dispute->reason->label() }} · {{ $dispute->status->label() }}</p>
-                                        <p class="mt-1 text-xs text-slate-500">Raised by {{ $dispute->raisedBy->name }} on {{ $dispute->created_at->format('M d, Y g:i A') }}</p>
+                                        <p class="mt-1 text-xs text-slate-500">Raised by {{ $dispute->raisedBy->name }} on {{ $dispute->created_at->copy()->setTimezone('Asia/Manila')->format('M d, Y g:i A') }}</p>
                                         <p class="mt-2 whitespace-pre-line text-slate-600">{{ $dispute->description }}</p>
                                         @if ($dispute->isOpen())
                                             <a href="{{ route('admin.disputes.index', ['rental' => $rental->id, 'filter' => 'all']) }}" wire:navigate class="mt-3 inline-flex min-h-10 items-center font-medium text-blue-700">Review and resolve dispute #{{ $dispute->id }}</a>
                                         @else
-                                            <p class="mt-2 text-xs text-slate-500">Resolved by {{ $dispute->resolvedBy?->name ?? 'Not recorded' }} on {{ $dispute->resolved_at?->format('M d, Y g:i A') ?? 'Not recorded' }}</p>
+                                            <p class="mt-2 text-xs text-slate-500">Resolved by {{ $dispute->resolvedBy?->name ?? 'Not recorded' }} on {{ $dispute->resolved_at?->copy()->setTimezone('Asia/Manila')->format('M d, Y g:i A') ?? 'Not recorded' }}</p>
                                         @endif
                                         @if ($dispute->resolution)
                                             <p class="mt-2 text-slate-600">Resolution: {{ $dispute->resolutionLabel() }} · {{ $dispute->resolution_notes }}</p>
@@ -383,7 +383,7 @@
                                 </span>
                             </span>
                             <p class="text-xs text-slate-400">
-                                <time datetime="{{ $entry->created_at->toIso8601String() }}">{{ $entry->created_at->format('M d, Y · g:i A') }}</time>
+                                <time datetime="{{ $entry->created_at->toIso8601String() }}">{{ $entry->created_at->copy()->setTimezone('Asia/Manila')->format('M d, Y · g:i A') }}</time>
                             </p>
                             <h3 class="mt-1.5 text-sm font-bold text-slate-900">{{ $entry->action->label() }}</h3>
                             <p class="mt-1 text-xs text-slate-500">By {{ $entry->administrator->name }}</p>

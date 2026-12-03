@@ -441,7 +441,7 @@ class RentalLifecycle
 
         Rental::query()
             ->where('status', RentalStatus::Active)
-            ->whereDate('end_date', now()->addDay()->toDateString())
+            ->whereDate('end_date', now('Asia/Manila')->addDay()->toDateString())
             ->each(function (Rental $rental) use (&$count) {
                 self::notify(
                     $rental->renter,

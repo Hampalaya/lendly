@@ -77,7 +77,7 @@
                 <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Awaiting administrator review</p>
                 <h2 id="identity-pending-title" class="mt-2 text-2xl font-bold text-slate-900">Your ID and selfie have been submitted.</h2>
                 <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600">An administrator will check your photo ID, account name, and selfie. You can browse while your submission is pending. Renting and listing unlock after approval.</p>
-                <p class="mt-3 text-xs text-slate-500">Submitted {{ $submission->created_at->format('M j, Y g:i A') }}. Check this page for the decision.</p>
+                <p class="mt-3 text-xs text-slate-500">Submitted {{ $submission->created_at->copy()->setTimezone('Asia/Manila')->format('M j, Y g:i A') }} (Philippine time). Check this page for the decision.</p>
                 <details class="mt-5 rounded-xl border border-slate-200 p-4">
                     <summary class="cursor-pointer text-sm font-semibold text-blue-700">View submitted photos</summary>
                     <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

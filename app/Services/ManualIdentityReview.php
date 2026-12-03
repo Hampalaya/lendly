@@ -56,8 +56,8 @@ class ManualIdentityReview
                     $paths[$kind.'_path'] = $path;
                 }
             }
-            $frontPath = Storage::disk('local')->path($paths['front_path']);
-            $score = app(FaceComparison::class)->compare($frontPath, Storage::disk('local')->path($paths['selfie_path']));
+            $frontPath = $front->getPathname();
+            $score = app(FaceComparison::class)->compare($frontPath, $selfie->getPathname());
             if (! is_finite($score) || $score < -1 || $score > 1) {
                 throw ValidationException::withMessages(['identity' => 'Face comparison could not be completed. Please try again.']);
             }

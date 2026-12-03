@@ -26,7 +26,7 @@
                             @if ($request->listing->trashed())
                                 <p class="mt-0.5 text-xs text-slate-500">Listing removed</p>
                             @endif
-                            <p class="mt-0.5 text-xs text-slate-500">Submitted {{ $request->created_at->timezone('Asia/Manila')->format('M d, Y · g:i A') }} (PHT)</p>
+                            <p class="mt-0.5 text-xs text-slate-500">Submitted {{ $request->created_at->copy()->setTimezone('Asia/Manila')->format('M d, Y · g:i A') }} (Philippine time)</p>
                             <p class="mt-0.5 text-xs text-slate-500"><x-rental-period :booking="$request" /></p>
                             <p class="mt-0.5 text-xs text-slate-500">
                                 Renter: {{ $request->renter->name }}@unless ($request->renter->trashed()) ({{ $request->renter->email }})@endunless &middot; {{ ucfirst($request->fulfillment_method->value) }} &middot; Total &#8369;{{ number_format($request->total_amount, 2) }}

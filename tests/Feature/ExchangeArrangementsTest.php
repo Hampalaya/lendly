@@ -85,7 +85,7 @@ class ExchangeArrangementsTest extends TestCase
         foreach ([$owner, $renter] as $party) {
             Livewire::actingAs($party)->test(ExchangeSchedule::class, ['rental' => $rental])
                 ->assertSee(ucfirst($method).' arrangements')->assertSee('123 Test Street, Manila')
-                ->assertSee('10:30 AM')->assertSee('Asia/Manila')->assertSee('Meet at the front gate.');
+                ->assertSee('10:30 AM')->assertSee('Philippine time')->assertSee('Meet at the front gate.');
         }
         Livewire::actingAs($first)->test(ExchangeSchedule::class, ['rental' => $rental])
             ->call('confirm', $schedule->id)->assertHasNoErrors();
@@ -103,7 +103,7 @@ class ExchangeArrangementsTest extends TestCase
             $data = $notices->first()->data;
             $this->assertSame(ucfirst($method).' schedule confirmed', $data['title']);
             $this->assertStringContainsString('123 Test Street, Manila', $data['message']);
-            $this->assertStringContainsString('10:30 AM (Asia/Manila)', $data['message']);
+            $this->assertStringContainsString('10:30 AM (Philippine time)', $data['message']);
             $interface = $party->id === $owner->id ? 'owner' : 'renter';
             $this->assertSame(route($interface.'.rentals.show', $rental).'#exchange-arrangements', $data['url']);
         }

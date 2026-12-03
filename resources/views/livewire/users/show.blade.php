@@ -24,7 +24,7 @@
                             @endif
                         </div>
                         <h2 id="member-name" class="mt-2 break-words text-2xl font-extrabold tracking-tight text-slate-900">{{ $user->name }}</h2>
-                        <p class="mt-1 text-sm text-slate-500">Member since {{ $user->created_at->format('M Y') }}</p>
+                        <p class="mt-1 text-sm text-slate-500">Member since {{ $user->created_at->copy()->setTimezone('Asia/Manila')->format('M Y') }}</p>
                     </div>
                     <div class="border-t border-slate-100 px-5 py-4">
                         <h3 class="text-sm font-bold text-slate-900">Rental reputation</h3>
@@ -63,7 +63,7 @@
                                             @else
                                                 <p class="break-words text-sm font-semibold text-slate-800">{{ $reviewerName }}</p>
                                             @endif
-                                            <p class="mt-1 text-xs text-slate-500">{{ $review->created_at->format('M d, Y') }}</p>
+                                            <p class="mt-1 text-xs text-slate-500">{{ $review->created_at->copy()->setTimezone('Asia/Manila')->format('M d, Y') }}</p>
                                         </div>
                                     </div>
                                     <div class="flex flex-col items-end gap-2">

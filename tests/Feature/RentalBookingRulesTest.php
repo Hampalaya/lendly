@@ -321,7 +321,18 @@ class RentalBookingRulesTest extends TestCase
         $clause = collect($rental->rentalRequest->agreement_terms['clauses'])->firstWhere('title', 'Return, overdue charges and changes to dates');
         $this->assertNotNull($clause);
         $this->assertStringContainsString('each started overdue hour', implode(' ', $clause['paragraphs']));
-        $this->assertStringNotContainsString('UTC calendar', implode(' ', $clause['paragraphs']));
+        $this->assertStringNotContainsString('UTC', implode(' ', $clause['paragraphs']));
+    }
+
+    public function test_daily_agreement_describes_return_deadlines_in_philippine_time(): void
+    {
+        $rental = $this->booking($this->listing(), $this->days());
+        $clause = collect($rental->rentalRequest->agreement_terms['clauses'])->firstWhere('title', 'Return, overdue charges and changes to dates');
+        $this->assertNotNull($clause);
+        $text = implode(' ', $clause['paragraphs']);
+        $this->assertStringContainsString('saved return time in Philippine time', $text);
+        $this->assertStringContainsString('next Philippine calendar date', $text);
+        $this->assertStringNotContainsString('UTC', $text);
     }
 
     public function test_hourly_midnight_end_can_touch_a_daily_reservation_in_both_booking_orders(): void

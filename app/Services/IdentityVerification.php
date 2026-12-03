@@ -176,7 +176,7 @@ class IdentityVerification
             'middle_name' => ['present', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'suffix' => ['present', 'string', 'max:30'],
-            'birth_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'birth_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now('Asia/Manila')->toDateString()],
             'qr_value' => ['required', 'string', 'max:20000'],
         ]);
         if ($validator->fails()) {

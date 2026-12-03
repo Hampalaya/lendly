@@ -254,11 +254,13 @@ class RentalLifecycleTest extends TestCase
 
     public function test_overdue_command_flags_active_rentals_past_end_date_with_correct_late_fee(): void
     {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 3)->setTime(16, 20));
         $owner = User::factory()->identityVerified()->owner()->create();
         $renter = User::factory()->identityVerified()->renter()->create();
+        $today = now('Asia/Manila')->toImmutable();
 
         // 3-day rental (₱100/day = ₱300 total fee -> ₱100/day agreed rate) that ended 2 days ago.
-        $rental = $this->createPaidRentalWithDates($owner, $renter, now()->subDays(5)->toDateString(), now()->subDays(2)->toDateString());
+        $rental = $this->createPaidRentalWithDates($owner, $renter, $today->subDays(5)->toDateString(), $today->subDays(2)->toDateString());
 
         RentalLifecycle::confirmPickup($rental, $renter);
         RentalLifecycle::confirmPickup($rental->fresh(), $owner);
@@ -270,6 +272,20 @@ class RentalLifecycleTest extends TestCase
         $this->assertSame(RentalStatus::Overdue, $rental->status);
         $this->assertSame(2, $rental->days_overdue);
         $this->assertEquals(200.00, (float) $rental->late_fee); // 2 days x ₱100/day agreed rate
+    }
+
+    public function test_return_reminders_use_the_philippine_date_after_local_midnight(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 3)->setTime(16, 20));
+        $owner = User::factory()->identityVerified()->owner()->create();
+        $renter = User::factory()->identityVerified()->renter()->create();
+        $tomorrow = $this->createPaidRentalWithDates($owner, $renter, '2026-12-03', '2026-12-05');
+        $tomorrow->update(['status' => RentalStatus::Active]);
+
+        $this->artisan('rentals:send-return-reminders')->expectsOutput('Sent 1 return reminder(s).')->assertSuccessful();
+
+        $reminder = $renter->notifications()->where('data->title', 'Return due tomorrow')->sole();
+        $this->assertSame(route('renter.rentals.show', $tomorrow), $reminder->data['url']);
     }
 
     public function test_overdue_command_does_not_touch_rentals_that_are_not_active(): void
@@ -288,10 +304,12 @@ class RentalLifecycleTest extends TestCase
 
     public function test_overdue_late_fee_grows_on_subsequent_runs(): void
     {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 3)->setTime(16, 20));
         $owner = User::factory()->identityVerified()->owner()->create();
         $renter = User::factory()->identityVerified()->renter()->create();
+        $today = now('Asia/Manila')->toImmutable();
 
-        $rental = $this->createPaidRentalWithDates($owner, $renter, now()->subDays(5)->toDateString(), now()->subDays(2)->toDateString());
+        $rental = $this->createPaidRentalWithDates($owner, $renter, $today->subDays(5)->toDateString(), $today->subDays(2)->toDateString());
 
         RentalLifecycle::confirmPickup($rental, $renter);
         RentalLifecycle::confirmPickup($rental->fresh(), $owner);

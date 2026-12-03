@@ -50,7 +50,7 @@
 
                         @if ($dispute->status->value === 'resolved')
                             <p class="mt-2 text-sm text-blue-700">
-                                Resolved: {{ $dispute->resolutionLabel() }} by {{ $dispute->resolvedBy?->name }} on {{ $dispute->resolved_at?->format('M d, Y') }}
+                                Resolved: {{ $dispute->resolutionLabel() }} by {{ $dispute->resolvedBy?->name }} on {{ $dispute->resolved_at?->copy()->setTimezone('Asia/Manila')->format('M d, Y') }}
                             </p>
                             @if ($dispute->resolution_notes)
                                 <p class="mt-1 text-sm text-slate-500">{{ $dispute->resolution_notes }}</p>

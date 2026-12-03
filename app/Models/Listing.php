@@ -238,10 +238,11 @@ class Listing extends Model
             return 'Unavailable';
         }
 
-        $date = Carbon::parse($date ?? today())->startOfDay();
+        $today = now('Asia/Manila')->toDateString();
+        $date = $date === null ? $today : Carbon::parse($date)->toDateString();
         $rentals = $this->relationLoaded('rentals') ? $this->rentals : $this->rentals()->whereIn('status', [RentalStatus::Paid, RentalStatus::Active, RentalStatus::Overdue])->get();
-        $covering = $rentals->filter(fn (Rental $rental) => $rental->start_date->lte($date)
-            && ($rental->end_date->gte($date) || ($date->lte(today()) && in_array($rental->status, [RentalStatus::Active, RentalStatus::Overdue], true))));
+        $covering = $rentals->filter(fn (Rental $rental) => $rental->start_date->toDateString() <= $date
+            && ($rental->end_date->toDateString() >= $date || ($date <= $today && in_array($rental->status, [RentalStatus::Active, RentalStatus::Overdue], true))));
 
         if ($covering->contains(fn (Rental $rental) => in_array($rental->status, [RentalStatus::Active, RentalStatus::Overdue], true))) {
             return 'Rented';

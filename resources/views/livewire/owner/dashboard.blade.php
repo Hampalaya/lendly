@@ -104,7 +104,7 @@
                                     <tr wire:key="completed-rental-{{ $rental->id }}">
                                         <td class="px-4 py-3"><a href="{{ route('owner.rentals.show', $rental) }}" wire:navigate class="font-medium text-blue-600 hover:text-blue-800">#{{ $rental->id }} · {{ $rental->listing->name }}</a></td>
                                         <td class="px-4 py-3 text-slate-600">{{ $rental->renter->name }}</td>
-                                        <td class="px-4 py-3 text-slate-600">{{ $rental->completed_at?->format('M d, Y') ?? '—' }}</td>
+                                        <td class="px-4 py-3 text-slate-600">{{ $rental->completed_at?->copy()->setTimezone('Asia/Manila')->format('M d, Y') ?? '—' }}</td>
                                         <td class="px-4 py-3 text-right font-medium text-slate-800">₱{{ number_format($rental->ownerEarnings(), 2) }}</td>
                                     </tr>
                                 @endforeach

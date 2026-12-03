@@ -272,6 +272,23 @@ class DashboardAnalyticsTest extends TestCase
         $this->assertSame('₱60.25', $months[4]['display']);
     }
 
+    public function test_monthly_charts_use_the_philippine_month_for_payments(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 10, 31)->setTime(16, 20));
+        $owner = User::factory()->owner()->create();
+        $renter = User::factory()->renter()->create();
+        $rental = $this->paidRental($owner, $renter, $this->listingFor($owner), RentalStatus::Completed);
+        $rental->update(['paid_at' => '2026-10-31 16:05:00']);
+
+        $ownerDashboard = Livewire::actingAs($owner)->test(MemberDashboard::class);
+        $adminDashboard = Livewire::actingAs(User::factory()->admin()->create())->test(AdminDashboard::class);
+
+        $this->assertSame('Nov', $ownerDashboard->viewData('monthlyEarnings')->last()['label']);
+        $this->assertSame($rental->ownerEarnings(), $ownerDashboard->viewData('monthlyEarnings')->last()['value']);
+        $this->assertSame('Nov', $adminDashboard->viewData('monthlyRevenue')->last()['label']);
+        $this->assertSame((float) $rental->commission_amount, $adminDashboard->viewData('monthlyRevenue')->last()['value']);
+    }
+
     public function test_completed_summary_is_owner_scoped_and_retains_removed_listings(): void
     {
         $owner = User::factory()->owner()->create();

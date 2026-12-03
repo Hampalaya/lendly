@@ -3,6 +3,8 @@
 use App\Http\Controllers\IdentityDocumentController;
 use App\Http\Controllers\OwnerPaymentQrController;
 use App\Http\Controllers\PaymentProofController;
+use App\Http\Controllers\PublicUploadController;
+use App\Http\Controllers\SwitchInterfaceController;
 use App\Livewire\Admin\DamageReports\Index as AdminDamageReportsIndex;
 use App\Livewire\Admin\Dashboard as AdminDashboard;
 use App\Livewire\Admin\Disputes\Index as AdminDisputesIndex;
@@ -38,7 +40,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
 
-Route::post('interface', \App\Http\Controllers\SwitchInterfaceController::class)
+Route::get('storage/{directory}/{filename}', PublicUploadController::class)->where([
+    'directory' => 'avatars|condition-photos|damage-photos|listings',
+    'filename' => '[A-Za-z0-9_-]+\.(?i:avif|bmp|gif|jpe?g|png|svg|webp)',
+])->withoutMiddleware('web');
+
+Route::post('interface', SwitchInterfaceController::class)
     ->middleware(['auth', 'verified'])->name('interface.switch');
 
 Route::get('dashboard', MemberDashboard::class)

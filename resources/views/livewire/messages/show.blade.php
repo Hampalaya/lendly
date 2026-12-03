@@ -48,7 +48,7 @@
                     <div class="min-w-0 max-w-[85%] sm:max-w-md">
                         <p class="whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-6 {{ $message->sender_id === auth()->id() ? 'rounded-br-md bg-gradient-to-r from-blue-600 to-indigo-600 text-white' : 'rounded-bl-md border border-slate-200/70 bg-white text-slate-800' }}">{{ $message->body }}</p>
                         <p class="mt-1 px-1 text-[10px] text-slate-400 {{ $message->sender_id === auth()->id() ? 'text-right' : '' }}">
-                            {{ $message->created_at->format('M d, g:i A') }}@if ($message->sender_id === auth()->id() && $message->read_at) · Seen @endif
+                            {{ $message->created_at->copy()->setTimezone('Asia/Manila')->format('M d, g:i A') }}@if ($message->sender_id === auth()->id() && $message->read_at) · Seen @endif
                         </p>
                     </div>
                 </div>

@@ -89,7 +89,7 @@ class Settings extends Component
                 $oldPath = $settings->qr_path;
 
                 if ($this->qr_image) {
-                    $storedPath = $this->qr_image->store('owner-payment-qr', 'local');
+                    $storedPath = Storage::disk('local')->putFile('owner-payment-qr', $this->qr_image);
                     if (! $storedPath) {
                         throw ValidationException::withMessages(['qr_image' => 'Your QR image could not be saved. Please try again.']);
                     }

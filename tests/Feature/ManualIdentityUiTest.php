@@ -41,6 +41,7 @@ class ManualIdentityUiTest extends TestCase
 
     public function test_member_can_submit_and_cannot_choose_approval_or_a_face_score(): void
     {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 3)->setTime(16, 20));
         $member = User::factory()->create();
         $submission = $this->submit($member);
         $this->assertSame('pending', $submission->status);
@@ -48,6 +49,9 @@ class ManualIdentityUiTest extends TestCase
         $this->assertSame(0.63, $submission->face_similarity);
         $this->assertNull($submission->extracted_name);
         $this->assertFalse($member->fresh()->hasVerifiedIdentity());
+        $this->actingAs($member)->get(route('identity.verify'))->assertOk()->assertSee('Dec 4, 2026 12:20 AM');
+        Livewire::actingAs(User::factory()->admin()->create())->test(AdminReviews::class)
+            ->call('selectSubmission', $submission->id)->assertSee('Dec 4, 2026 12:20 AM');
         $this->actingAs($member)->get(route('identity.documents', [$submission, 'front']))->assertOk()
             ->assertHeader('Cache-Control', 'no-store, private');
         $this->actingAs(User::factory()->create())->get(route('identity.documents', [$submission, 'front']))->assertForbidden();

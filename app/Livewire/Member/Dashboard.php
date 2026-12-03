@@ -82,17 +82,19 @@ class Dashboard extends Component
             ->get();
 
         $totalEarnings = round($paidRentals->sum(fn (Rental $rental) => $rental->ownerEarnings()), 2);
+        $currentMonth = now('Asia/Manila')->startOfMonth()->toImmutable();
+        $firstMonth = $currentMonth->subMonths(5);
 
         // Grouped in PHP (not a raw DATE_FORMAT/strftime query) so this works
         // identically on MySQL in production and SQLite in tests.
         // Restate each payment month after subsequent refunds or cancellation.
         $earningsByMonth = $paidRentals
-            ->filter(fn (Rental $rental) => $rental->paid_at->gte(now()->startOfMonth()->subMonths(5)))
-            ->groupBy(fn (Rental $rental) => $rental->paid_at->format('Y-m'))
+            ->filter(fn (Rental $rental) => $rental->paid_at->gte($firstMonth))
+            ->groupBy(fn (Rental $rental) => $rental->paid_at->copy()->setTimezone('Asia/Manila')->format('Y-m'))
             ->map(fn ($group) => round($group->sum(fn (Rental $rental) => $rental->ownerEarnings()), 2));
 
-        $monthlyEarnings = collect(range(5, 0))->map(function (int $monthsAgo) use ($earningsByMonth) {
-            $date = now()->startOfMonth()->subMonths($monthsAgo);
+        $monthlyEarnings = collect(range(5, 0))->map(function (int $monthsAgo) use ($earningsByMonth, $currentMonth) {
+            $date = $currentMonth->subMonths($monthsAgo);
             $key = $date->format('Y-m');
             $total = (float) ($earningsByMonth[$key] ?? 0);
 

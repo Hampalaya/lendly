@@ -407,7 +407,7 @@ class Form extends Component
                 $listing->images()->whereIn('id', $this->removedImageIds)->delete();
                 $sortOrder = ($listing->images()->max('sort_order') ?? -1) + 1;
                 foreach ($this->photos as $photo) {
-                    $path = $photo->store('listings', 'public');
+                    $path = Storage::disk('public')->putFile('listings', $photo);
                     if (! $path) {
                         throw ValidationException::withMessages(['photos' => 'The photo could not be saved. Please try again.']);
                     }

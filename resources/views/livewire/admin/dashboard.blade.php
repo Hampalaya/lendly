@@ -85,7 +85,7 @@
                                         <x-badge color="green">Active</x-badge>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-slate-500">{{ $user->created_at->format('M d, Y') }}</td>
+                                <td class="px-4 py-3 text-slate-500">{{ $user->created_at->copy()->setTimezone('Asia/Manila')->format('M d, Y') }}</td>
                                 <td class="px-4 py-3 text-right">
                                     @if (! $user->isAdmin() && $user->id !== auth()->id())
                                         <button

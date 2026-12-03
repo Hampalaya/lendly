@@ -24,7 +24,7 @@
                                 <span class="font-semibold text-slate-900">{{ $item->user?->name ?? 'Unavailable account' }}</span>
                                 <x-badge :color="['pending' => 'blue', 'approved' => 'green', 'rejected' => 'red', 'cancelled' => 'gray'][$item->status] ?? 'gray'">{{ ucfirst($item->status) }}</x-badge>
                             </span>
-                            <span class="mt-2 block text-xs text-slate-500">#{{ $item->id }} · {{ $item->created_at->format('M j, Y g:i A') }}</span>
+                            <span class="mt-2 block text-xs text-slate-500">#{{ $item->id }} · {{ $item->created_at->copy()->setTimezone('Asia/Manila')->format('M j, Y g:i A') }}</span>
                         </button>
                     @empty
                         <x-empty-state title="No ID reviews" message="No submissions match this filter." />
@@ -43,7 +43,7 @@
                             <div>
                                 <h2 id="selected-review-title" class="text-xl font-bold text-slate-900">{{ $selected->user?->name ?? 'Unavailable account' }}</h2>
                                 <p class="mt-1 break-all text-sm text-slate-500">{{ $selected->user?->email }}</p>
-                                <p class="mt-2 text-xs text-slate-500">Submission #{{ $selected->id }} · {{ $selected->created_at->format('M j, Y g:i A') }}</p>
+                                <p class="mt-2 text-xs text-slate-500">Submission #{{ $selected->id }} · {{ $selected->created_at->copy()->setTimezone('Asia/Manila')->format('M j, Y g:i A') }} (Philippine time)</p>
                             </div>
                             <x-badge :color="['pending' => 'blue', 'approved' => 'green', 'rejected' => 'red', 'cancelled' => 'gray'][$selected->status] ?? 'gray'">{{ ucfirst($selected->status) }}</x-badge>
                         </div>
@@ -156,7 +156,7 @@
                             </div>
                             <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
                                 <p>Review photos are no longer available after a decision, cancellation, or expiration.</p>
-                                @if ($selected->reviewed_at)<p class="mt-2">Reviewed {{ $selected->reviewed_at->format('M j, Y g:i A') }} by {{ $selected->reviewer?->name ?? 'Unavailable administrator' }}.</p>@endif
+                                @if ($selected->reviewed_at)<p class="mt-2">Reviewed {{ $selected->reviewed_at->copy()->setTimezone('Asia/Manila')->format('M j, Y g:i A') }} (Philippine time) by {{ $selected->reviewer?->name ?? 'Unavailable administrator' }}.</p>@endif
                                 @if ($selected->verification_method)
                                     <p class="mt-2">Document check: {{ $issuerChecks[$selected->verification_method] ?? 'Official National ID QR check' }}</p>
                                 @endif

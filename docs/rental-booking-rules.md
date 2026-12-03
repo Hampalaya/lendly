@@ -32,6 +32,8 @@ php artisan schedule:work
 
 Every minute, `rentals:process-reservations` expires unpaid reservations and sends availability alerts. The existing overdue command also handles hourly deadlines. The task can be run manually with `php artisan rentals:process-reservations`.
 
+Daily return reminders run at 8:00 AM Philippine time and use the Philippine calendar date to find rentals due tomorrow.
+
 On Railway, the [Railpack start command](../railpack.json) starts the web app and `php artisan schedule:work` in the same service. Keep one web replica, leave the dashboard's custom start command unset so Railpack uses the repository configuration, and leave Serverless off. Use the database cache for scheduler locks during deployment overlap. Running the scheduler here lets `identity:prune-documents` access the same private upload directory as the web app.
 
 In the deployed **Lendly** service shell, run `php artisan schedule:list` to see registered tasks. In the Railway deployment logs, look for `Starting the Lendly scheduler.` and a completed `rentals:process-reservations` run each minute. To retest MT-18, put an eligible renter on the waitlist for blocked dates, cancel the booking that blocks them, and check for one availability alert and an updated cart label after the next scheduler run.

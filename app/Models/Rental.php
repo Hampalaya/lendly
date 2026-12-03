@@ -312,7 +312,8 @@ class Rental extends Model
             return false;
         }
 
-        $daysUntilDue = now()->startOfDay()->diffInDays($this->end_date->copy()->startOfDay(), false);
+        $today = now('Asia/Manila')->toDateString();
+        $daysUntilDue = Carbon::parse($today)->diffInDays($this->end_date, false);
 
         return $daysUntilDue >= 0 && $daysUntilDue <= 2;
     }

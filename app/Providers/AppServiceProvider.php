@@ -25,6 +25,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (config('filesystems.disks.local.driver') === 's3') {
+            config(['livewire.temporary_file_upload.disk' => 'upload-staging']);
+        }
+
         Password::defaults(fn () => Password::min(8)->mixedCase()->numbers()->symbols());
         Livewire::addPersistentMiddleware([EnsureUserHasRole::class]);
 
