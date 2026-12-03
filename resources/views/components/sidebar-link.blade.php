@@ -1,26 +1,16 @@
 @props(['active' => false, 'icon' => null])
 
-@php
-$classes = $active
-    ? 'flex items-center gap-3 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm'
-    : 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-indigo-200 hover:bg-indigo-900 hover:text-white';
+@php($label = trim(strip_tags((string) $slot)))
 
-// Raw string interpolation of $slot into a JS attribute breaks the
-// instant the slot contains more than plain text (e.g. the Messages
-// link's conditional <x-slot:badge>) — a stray quote or newline in the
-// rendered slot closes the JS string literal early and Alpine throws a
-// SyntaxError on every page. @js() JSON-encodes it safely instead.
-$tooltip = trim(strip_tags((string) $slot));
-@endphp
-
-<a {{ $attributes->merge(['class' => $classes]) }} x-bind:class="collapsed && 'lg:justify-center lg:px-0'" x-bind:title="collapsed ? @js($tooltip) : null">
+<a {{ $attributes->class(['workspace-link', 'is-current' => $active]) }}
+   aria-label="{{ $label }}"
+   @if ($active) aria-current="page" @endif
+   :class="collapsed && 'lg:justify-center lg:px-0'" :title="collapsed ? @js($label) : null">
     @if ($icon)
-        <x-icon :name="$icon" class="h-5 w-5 shrink-0 {{ $active ? 'text-white' : 'text-indigo-400' }}" />
+        <x-icon :name="$icon" class="h-5 w-5 shrink-0" aria-hidden="true" />
     @endif
-    <span class="flex-1 truncate" x-bind:class="collapsed && 'lg:hidden'">{{ $slot }}</span>
+    <span class="min-w-0 flex-1 truncate" :class="collapsed && 'lg:hidden'">{{ $slot }}</span>
     @isset($badge)
-        <span class="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white" x-show="!collapsed" x-cloak>
-            {{ $badge }}
-        </span>
+        <span class="rounded-full bg-sky-200 px-2 text-xs font-bold text-slate-900" :class="collapsed && 'lg:hidden'">{{ $badge }}</span>
     @endisset
 </a>

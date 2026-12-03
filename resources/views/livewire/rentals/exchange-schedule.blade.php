@@ -49,7 +49,9 @@
                 </div>
             </form>
         @else
-            <button type="button" wire:click="startProposal" class="mt-5 min-h-11 rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-700">{{ $schedule ? 'Propose a different schedule' : 'Propose pickup or delivery schedule' }}</button>
+            <div class="mt-5 flex justify-end">
+                <button type="button" wire:click="startProposal" class="min-h-11 rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-700">{{ $schedule ? 'Propose a different schedule' : 'Propose pickup or delivery schedule' }}</button>
+            </div>
         @endif
     @else
         <p class="mt-4 text-xs text-slate-500">Arrangements can be changed only before item hand-over while the booking awaits payment or pickup/delivery.</p>

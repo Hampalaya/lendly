@@ -35,7 +35,7 @@
                             class="listing-step__button">
                             <span class="listing-step__number" aria-hidden="true">
                                 @if ($number < $furthestStep && $step !== $number)
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="h-4 w-4"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" /></svg>
+                                    <x-icon name="check" class="h-4 w-4" />
                                 @else
                                     {{ $number }}
                                 @endif
@@ -183,9 +183,9 @@
                                 @foreach ($listing->images->whereNotIn('id', $removedImageIds) as $image)
                                     <div class="group relative overflow-hidden rounded-lg border border-slate-200" wire:key="existing-{{ $image->id }}">
                                         <img src="{{ $image->url() }}" alt="{{ $listing->name }} photo {{ $loop->iteration }}" class="aspect-[4/3] w-full object-cover">
-                                        <button type="button" wire:click="removeExistingImage({{ $image->id }})" wire:confirm="Remove this photo?" aria-label="Remove photo {{ $loop->iteration }}" class="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-white text-lg font-semibold text-rose-600 shadow transition hover:bg-rose-50 focus:outline-none focus:ring-4 focus:ring-rose-100">
+                                        <x-danger-button type="button" wire:click="removeExistingImage({{ $image->id }})" wire:confirm="Remove this photo?" aria-label="Remove photo {{ $loop->iteration }}" class="absolute right-2 top-2 ui-button--icon">
                                             &times;
-                                        </button>
+                                        </x-danger-button>
                                     </div>
                                 @endforeach
                             </div>
@@ -212,9 +212,9 @@
                                         @else
                                             <p class="p-4 text-sm text-rose-700">Choose an image file for this photo.</p>
                                         @endif
-                                        <button type="button" wire:click="removePendingPhoto({{ $index }})" aria-label="Remove photo {{ $loop->iteration }}" class="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-white text-lg font-semibold text-rose-600 shadow transition hover:bg-rose-50 focus:outline-none focus:ring-4 focus:ring-rose-100">
+                                        <x-danger-button type="button" wire:click="removePendingPhoto({{ $index }})" aria-label="Remove photo {{ $loop->iteration }}" class="absolute right-2 top-2 ui-button--icon">
                                             &times;
-                                        </button>
+                                        </x-danger-button>
                                     </div>
                                 @endforeach
                             </div>

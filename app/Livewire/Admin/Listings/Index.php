@@ -11,6 +11,7 @@ use App\Services\ListingPublication;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -20,6 +21,7 @@ class Index extends Component
     use FiltersRecords;
     use WithPagination;
 
+    #[Url]
     public string $filter = 'published';
 
     public ?int $rejecting = null;

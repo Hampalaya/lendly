@@ -6,7 +6,7 @@
     </x-page-header>
 
     <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-        <div class="flex items-center gap-4">
+        <div class="profile-cover profile-cover--member flex items-center gap-4 rounded-2xl p-5">
             @if ($user->avatarUrl())
                 <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-16 w-16 rounded-full object-cover">
             @else
@@ -16,8 +16,8 @@
         </div>
 
         <div class="mt-6 grid gap-4 sm:grid-cols-2">
-            <x-stat-card label="As an owner" :value="$ownerAverageRating !== null ? number_format($ownerAverageRating, 1).' / 5' : 'No ratings yet'" icon="star" accent="amber" />
-            <x-stat-card label="As a renter" :value="$renterAverageRating !== null ? number_format($renterAverageRating, 1).' / 5' : 'No ratings yet'" icon="star" accent="amber" />
+            <x-stat-card label="As an owner" :value="$ownerAverageRating !== null ? number_format($ownerAverageRating, 1).' / 5' : 'No ratings yet'" artwork="rating" class="metric-card--compact-art" />
+            <x-stat-card label="As a renter" :value="$renterAverageRating !== null ? number_format($renterAverageRating, 1).' / 5' : 'No ratings yet'" artwork="rating" class="metric-card--compact-art" />
         </div>
 
         <h2 class="mt-8 text-lg font-semibold text-slate-900">Received reviews <span class="text-sm font-normal text-slate-400">({{ $reviews->total() }})</span></h2>

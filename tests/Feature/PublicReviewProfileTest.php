@@ -82,6 +82,7 @@ class PublicReviewProfileTest extends TestCase
         ]);
         $author = User::factory()->create(['name' => 'Review Author', 'email' => 'private-author@example.test', 'phone' => '09997776665']);
         $rental = $this->rental($member, $author);
+        $rental->listing->update(['status' => ListingStatus::Inactive]);
         $this->review($rental, ReviewType::RenterToOwner, 5, 'Helpful owner');
         Payment::create(['rental_id' => $rental->id, 'transaction_reference' => 'PRIVATE-PAYMENT-REFERENCE', 'amount' => 1330, 'paid_at' => now()]);
 

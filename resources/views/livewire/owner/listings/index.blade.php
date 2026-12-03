@@ -1,7 +1,7 @@
 <div wire:poll.15s.visible>
     <x-page-header eyebrow="Owning" title="My listings" subtitle="Manage the items you've listed for rent.">
         <x-slot:actions>
-            <a href="{{ route('owner.listings.create') }}" wire:navigate class="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:text-sm">
+            <a href="{{ route('owner.listings.create') }}" wire:navigate class="ui-button ui-button--primary">
                 <x-icon name="tag" class="h-4 w-4" aria-hidden="true" />
                 <span>New listing</span>
             </a>
@@ -74,9 +74,9 @@
                             @if ($listing->isPublished())
                                 <x-record-action icon="pause" label="Pause Listing" wire:click="deactivate({{ $listing->id }})" wire:loading.attr="disabled" aria-label="Pause {{ $listing->name }}" />
                             @elseif ($listing->status === \App\Enums\ListingStatus::Inactive)
-                                <x-record-action icon="play" label="Resume Listing" tone="success" wire:click="reactivate({{ $listing->id }})" wire:loading.attr="disabled" aria-label="Resume {{ $listing->name }}" />
+                                <x-record-action icon="play" label="Resume Listing" wire:click="reactivate({{ $listing->id }})" wire:loading.attr="disabled" aria-label="Resume {{ $listing->name }}" />
                             @endif
-                            <x-record-action icon="trash" label="Remove Listing" tone="danger" wire:click="delete({{ $listing->id }})" wire:confirm="Remove this listing from the marketplace? Existing bookings and transaction history will be retained." wire:loading.attr="disabled" aria-label="Remove {{ $listing->name }}" />
+                            <x-record-action icon="trash" label="Remove Listing" wire:click="delete({{ $listing->id }})" wire:confirm="Remove this listing from the marketplace? Existing bookings and transaction history will be retained." wire:loading.attr="disabled" aria-label="Remove {{ $listing->name }}" />
                         </x-slot:actions>
                     </x-record-row>
                 @endforeach

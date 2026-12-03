@@ -152,7 +152,11 @@ describe('Integration tests — Requirements v2 processes', () => {
       await box.waitForExist({ timeout: 15000 });
       if (!(await box.isSelected())) await a.scrollClick('input[type="checkbox"][wire\\:model\\.live="selected"]');
       await a.waitForTextI('1 item selected');
+      const review = await $('#cart-review-toggle');
+      assert.equal(await review.getAttribute('aria-expanded'), 'false');
+      await a.scrollClick('#cart-review-toggle');
       const terms = await $('#cart-accept-terms');
+      await terms.waitForDisplayed();
       if (!(await terms.isSelected())) await a.scrollClick('#cart-accept-terms');
       await a.submitWireForm('checkout');
       await a.waitForText('Rental requests sent!');

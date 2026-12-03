@@ -37,46 +37,47 @@ new class extends Component
 
         $this->dispatch('password-updated');
     }
+
+    public function clearForm(): void
+    {
+        $this->reset('current_password', 'password', 'password_confirmation');
+        $this->resetValidation();
+    }
 }; ?>
 
-<section id="profile-security" class="account-profile-section overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="profile-security-title">
-    <header class="flex items-start gap-3 border-b border-slate-100 p-6 sm:p-7">
-        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path stroke-linecap="round" d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" /></svg>
-        </span>
-        <div>
-            <h2 id="profile-security-title" class="text-lg font-bold text-slate-900 sm:text-xl">{{ __('Password & security') }}</h2>
-            <p class="mt-1 text-sm leading-6 text-slate-500">{{ __('Choose a strong password that you do not use for other accounts.') }}</p>
-        </div>
-    </header>
+<div id="profile-security" class="flex items-center gap-2">
+    <x-profile-action-dialog id="profile-password-dialog" :label="__('Password & security')" trigger-label="Password" icon="lock"
+        x-on:password-updated.window="$refs.dialog.close()">
+        <form wire:submit="updatePassword" x-data="passwordStrength($wire, 'password')" class="space-y-3">
+            @if (auth()->user()->google_id)
+                <p class="rounded-xl bg-blue-50 px-3 py-2 text-sm text-blue-800">Only use Google to sign in? Sign out and choose <strong>Forgot password?</strong> to set your first Lendly password by email.</p>
+            @endif
+            <div class="profile-password-fields grid gap-3 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <x-input-label required for="update_password_current_password" :value="__('Current Password')" />
+                    <x-password-input wire:model="current_password" id="update_password_current_password" name="current_password" type="password" class="mt-2 block min-h-11 w-full bg-slate-50/50" autocomplete="current-password" required />
+                    <x-input-error :messages="$errors->get('current_password')" class="mt-2" />
+                </div>
 
-    <form wire:submit="updatePassword" class="space-y-6 p-6 sm:p-7">
-        @if (auth()->user()->google_id)
-            <p class="rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-800">If you only sign in with Google and have not set a Lendly password, sign out and choose <strong>Forgot password?</strong> on the login page first. Set your password using the code sent to your account email, then return here.</p>
-        @endif
-        <div class="account-profile-fields account-profile-password-fields">
-            <div class="account-profile-current-password">
-                <x-input-label required for="update_password_current_password" :value="__('Current Password')" />
-                <x-password-input wire:model="current_password" id="update_password_current_password" name="current_password" type="password" class="mt-2 block min-h-11 w-full bg-slate-50/50" autocomplete="current-password" required />
-                <x-input-error :messages="$errors->get('current_password')" class="mt-2" />
+                <div>
+                    <x-input-label required for="update_password_password" :value="__('New Password')" />
+                    <x-password-input wire:model="password" id="update_password_password" name="password" type="password" aria-describedby="update_password_password_requirements" class="mt-2 block min-h-11 w-full bg-slate-50/50" autocomplete="new-password" required />
+                    <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                </div>
+
+                <div>
+                    <x-input-label required for="update_password_password_confirmation" :value="__('Confirm Password')" />
+                    <x-password-input wire:model="password_confirmation" id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-2 block min-h-11 w-full bg-slate-50/50" autocomplete="new-password" required />
+                    <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+                </div>
             </div>
 
-            <div>
-                <x-input-label required for="update_password_password" :value="__('New Password')" />
-                <x-password-input wire:model="password" id="update_password_password" name="password" type="password" class="mt-2 block min-h-11 w-full bg-slate-50/50" autocomplete="new-password" required strength />
-                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <x-password-strength id="update_password_password_requirements" />
+            <div class="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-3">
+                <x-secondary-button x-on:click="$refs.dialog.close()">Cancel</x-secondary-button>
+                <x-primary-button wire:loading.attr="disabled" wire:target="updatePassword">Update password</x-primary-button>
             </div>
-
-            <div>
-                <x-input-label required for="update_password_password_confirmation" :value="__('Confirm Password')" />
-                <x-password-input wire:model="password_confirmation" id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-2 block min-h-11 w-full bg-slate-50/50" autocomplete="new-password" required />
-                <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-            </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-end gap-4 border-t border-slate-100 pt-5">
-            <x-action-message on="password-updated" class="text-emerald-700" role="status">{{ __('Password updated.') }}</x-action-message>
-            <x-primary-button class="min-h-11" wire:loading.attr="disabled" wire:target="updatePassword">{{ __('Update password') }}</x-primary-button>
-        </div>
-    </form>
-</section>
+        </form>
+    </x-profile-action-dialog>
+    <x-action-message on="password-updated" class="order-first text-emerald-700" role="status">Password updated.</x-action-message>
+</div>

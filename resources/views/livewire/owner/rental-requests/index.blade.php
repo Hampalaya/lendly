@@ -41,8 +41,8 @@
                             @if ($request->isPending() || $request->rental || $request->canReviewAgreement())
                                 <x-slot:actions>
                                     @if ($request->isPending())
-                                        <x-record-action icon="check" label="Review & Confirm" tone="success" wire:click="startApproving({{ $request->id }})" wire:loading.attr="disabled" wire:target="startApproving({{ $request->id }}), startRejecting({{ $request->id }}), approve({{ $request->id }}), confirmReject" />
-                                        <x-record-action icon="x-mark" label="Reject Request" tone="danger" wire:click="startRejecting({{ $request->id }})" wire:loading.attr="disabled" wire:target="startApproving({{ $request->id }}), startRejecting({{ $request->id }}), approve({{ $request->id }}), confirmReject" />
+                                        <x-record-action icon="check" label="Review & Confirm" wire:click="startApproving({{ $request->id }})" wire:loading.attr="disabled" wire:target="startApproving({{ $request->id }}), startRejecting({{ $request->id }}), approve({{ $request->id }}), confirmReject" />
+                                        <x-record-action icon="x-mark" label="Reject Request" wire:click="startRejecting({{ $request->id }})" wire:loading.attr="disabled" wire:target="startApproving({{ $request->id }}), startRejecting({{ $request->id }}), approve({{ $request->id }}), confirmReject" />
                                     @elseif ($request->rental)
                                         <x-record-action :href="route('owner.rentals.show', $request->rental)" icon="search" label="View Booking" wire:navigate />
                                     @elseif ($request->canReviewAgreement())
@@ -59,10 +59,10 @@
                                         <x-input-error :messages="$errors->get('rejection_reason')" class="mt-2" />
                                         <div class="mt-3 flex flex-wrap justify-end gap-2">
                                             <button type="button" wire:click="$set('rejecting', null)" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2">Cancel</button>
-                                            <button type="button" wire:click="confirmReject" wire:loading.attr="disabled" wire:target="confirmReject" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60">
+                                            <x-danger-button type="button" wire:click="confirmReject" wire:loading.attr="disabled" wire:target="confirmReject">
                                                 <span wire:loading.remove wire:target="confirmReject">Confirm Rejection</span>
                                                 <span wire:loading wire:target="confirmReject">Rejecting&hellip;</span>
-                                            </button>
+                                            </x-danger-button>
                                         </div>
                                     </div>
                                 </x-slot:footer>

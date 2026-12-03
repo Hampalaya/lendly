@@ -54,6 +54,13 @@ class Index extends Component
         $this->resetErrorBag();
     }
 
+    public function closeSubmission(): void
+    {
+        $this->admin();
+        $this->reset('selectedId', 'notes', 'documentChecked', 'detailsMatch', 'faceReviewed', 'issuerCheck');
+        $this->resetErrorBag();
+    }
+
     public function review(string $decision): void
     {
         $admin = $this->admin();

@@ -97,6 +97,30 @@ class RentalCartTest extends TestCase
         $this->assertDatabaseCount('cart_items', 0);
     }
 
+    public function test_bulk_removal_only_removes_the_selected_drafts_and_preserves_other_edits(): void
+    {
+        $renter = User::factory()->create();
+        $first = RentalCart::save($renter, $this->listing()->id, $this->details());
+        $second = RentalCart::save($renter, $this->listing()->id, $this->details());
+        $kept = RentalCart::save($renter, $this->listing()->id, $this->details());
+        $other = RentalCart::save(User::factory()->create(), $this->listing()->id, $this->details());
+
+        $this->validation(fn () => RentalCart::removeSelected($renter, [$first->id, $other->id]), 'selected');
+        $this->assertDatabaseCount('cart_items', 4);
+
+        Livewire::actingAs($renter)->test(Index::class)
+            ->set('edits.'.$kept->id.'.fulfillment_method', 'delivery')
+            ->set('selected', [(string) $first->id, (string) $second->id])
+            ->set('accept_terms', true)->call('removeSelected')->assertHasNoErrors()
+            ->assertSet('selected', [])->assertSet('accept_terms', false)
+            ->assertSet('edits.'.$kept->id.'.fulfillment_method', 'delivery');
+
+        $this->assertModelMissing($first);
+        $this->assertModelMissing($second);
+        $this->assertModelExists($kept);
+        $this->assertModelExists($other);
+    }
+
     public function test_a_full_cart_can_update_an_existing_draft_but_cannot_add_another_listing(): void
     {
         $renter = User::factory()->identityVerified()->create();
@@ -193,7 +217,7 @@ class RentalCartTest extends TestCase
 
     public function test_component_rechecks_member_eligibility_for_every_selection_and_mutation(): void
     {
-        foreach (['selectAll', 'selectOwner', 'remove', 'updateItem', 'checkout'] as $action) {
+        foreach (['selectAll', 'selectOwner', 'remove', 'removeSelected', 'updateItem', 'checkout'] as $action) {
             $renter = User::factory()->identityVerified()->create();
             $item = RentalCart::save($renter, $this->listing()->id, $this->details());
             $component = Livewire::actingAs($renter)->test(Index::class);

@@ -84,8 +84,23 @@ describe('Component tests', () => {
       const submit = await $('form[wire\\:submit="submit"] button[type="submit"]');
       // 1) Without consent the submit button stays disabled.
       assert.ok(!(await submit.isEnabled()), 'submit enabled before consent was given');
+      const consentDialog = await $('#identity-consent-dialog');
+      await consentDialog.waitForDisplayed();
+      assert.ok(!(await $('button[aria-label="Close privacy and consent"]').isEnabled()));
+      await browser.keys('Escape');
+      assert.ok(await consentDialog.isDisplayed(), 'Escape dismissed consent before acceptance');
       // 2) With consent but no photos, the required file inputs block the submission.
       await a.scrollClick('#identity-consent');
+      await consentDialog.waitForDisplayed({ reverse: true });
+      const consentStatus = await $('button[aria-controls="identity-consent-dialog"]');
+      assert.equal(await consentStatus.getText(), 'Consent given');
+      await consentStatus.click();
+      assert.ok(await $('#identity-consent').isSelected());
+      await a.scrollClick('button[aria-label="Close privacy and consent"]');
+      await a.scrollClick('button[aria-controls="identity-next-dialog"]');
+      await (await $('#identity-next-dialog')).waitForDisplayed();
+      await browser.keys('Escape');
+      await (await $('#identity-next-dialog')).waitForDisplayed({ reverse: true });
       await submit.waitForEnabled({ timeout: 10000 });
       await submit.click();
       await browser.pause(800);

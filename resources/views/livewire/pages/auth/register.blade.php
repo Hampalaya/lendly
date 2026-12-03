@@ -69,12 +69,8 @@ new #[Layout('layouts.guest')] class extends Component
 }; ?>
 
 <div x-data="{ showPassword: false, showConfirmation: false }">
-    <div class="mb-7">
-        <span class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-blue-700 ring-1 ring-blue-100">
-            <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>
-            Join the community
-        </span>
-        <h1 class="mt-4 text-3xl font-extrabold tracking-[-0.04em] text-[#071a3d] sm:text-4xl">Create your free account.</h1>
+    <div class="mb-7 text-center">
+        <h1 class="text-3xl font-extrabold tracking-[-0.04em] text-[#071a3d] sm:text-4xl">Create your free account.</h1>
         <p class="mt-3 text-sm leading-6 text-slate-500">One account lets you rent what you need and earn from the useful things you already own.</p>
         <p class="mt-2 text-sm leading-6 text-slate-500">A photo ID and selfie review is required before you can rent or list items.</p>
     </div>
@@ -128,7 +124,8 @@ new #[Layout('layouts.guest')] class extends Component
                     </span>
                     <input wire:model="password" id="password" type="password" x-bind:type="showPassword ? 'text' : 'password'" x-on:copy.prevent x-on:cut.prevent x-on:paste.prevent x-on:drop.prevent aria-describedby="password_requirements" name="password" required autocomplete="new-password" placeholder="At least 8 characters" class="block w-full rounded-2xl border-slate-200 bg-slate-50/80 py-3.5 pl-12 pr-11 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100" />
                     <button type="button" @click="showPassword = !showPassword" class="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 transition hover:text-blue-600" :aria-label="showPassword ? 'Hide password' : 'Show password'">
-                        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 10s2.75-4.5 7.5-4.5 7.5 4.5 7.5 4.5-2.75 4.5-7.5 4.5S2.5 10 2.5 10Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+                        <x-icon name="eye" x-show="!showPassword" aria-hidden="true" />
+                        <x-icon name="eye-off" x-show="showPassword" x-cloak aria-hidden="true" />
                     </button>
                 </div>
                 <x-password-strength id="password_requirements" />
@@ -143,7 +140,8 @@ new #[Layout('layouts.guest')] class extends Component
                     </span>
                     <input wire:model="password_confirmation" id="password_confirmation" type="password" x-bind:type="showConfirmation ? 'text' : 'password'" x-on:copy.prevent x-on:cut.prevent x-on:paste.prevent x-on:drop.prevent name="password_confirmation" required autocomplete="new-password" placeholder="Repeat your password" class="block w-full rounded-2xl border-slate-200 bg-slate-50/80 py-3.5 pl-12 pr-11 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100" />
                     <button type="button" @click="showConfirmation = !showConfirmation" class="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 transition hover:text-blue-600" :aria-label="showConfirmation ? 'Hide password' : 'Show password'">
-                        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 10s2.75-4.5 7.5-4.5 7.5 4.5 7.5 4.5-2.75 4.5-7.5 4.5S2.5 10 2.5 10Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+                        <x-icon name="eye" x-show="!showConfirmation" aria-hidden="true" />
+                        <x-icon name="eye-off" x-show="showConfirmation" x-cloak aria-hidden="true" />
                     </button>
                 </div>
                 <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
@@ -152,14 +150,13 @@ new #[Layout('layouts.guest')] class extends Component
 
         <p class="text-xs leading-5 text-slate-400">By creating an account, you agree to use Lendly responsibly and keep every rental transaction safe and respectful.</p>
 
-        <button type="submit" wire:loading.attr="disabled" class="group inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#075cf5] px-5 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(7,92,245,0.28)] transition duration-300 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-[0_16px_34px_rgba(7,92,245,0.34)] focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-wait disabled:opacity-70">
+        <button type="submit" wire:loading.attr="disabled" class="ui-button ui-button--primary w-full">
             <span wire:loading.remove wire:target="register">Create my free account</span>
             <span wire:loading wire:target="register">Creating your account…</span>
-            <svg wire:loading.remove wire:target="register" class="h-4 w-4 transition-transform group-hover:translate-x-1" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
     </form>
 
-    <div class="mt-6 border-t border-slate-100 pt-5 text-center">
+    <footer class="registration-footer mt-7 text-center">
         <p class="text-sm text-slate-500">Already have an account? <a href="{{ route('login') }}" wire:navigate class="font-bold text-blue-600 transition hover:text-blue-800">Log in instead</a></p>
-    </div>
+    </footer>
 </div>

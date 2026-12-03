@@ -165,13 +165,18 @@ describe('Module tests', () => {
     });
 
     it('IT-15 both parties see the transaction receipt with the reference (FR-17)', async () => {
-      await loginAs(fx.users.renter.email, 'renter');
-      await browser.url(`/renter/rentals/${fx.rentals.pay}`);
-      await a.waitForText('Transaction receipt');
-      await a.waitForText('MOD-PAY-2');
-      await loginAs(fx.users.owner.email, 'owner');
-      await browser.url(`/owner/rentals/${fx.rentals.pay}`);
-      await a.waitForText('Transaction receipt');
+      for (const role of ['renter', 'owner']) {
+        await loginAs(fx.users[role].email, role);
+        await browser.url(`/${role}/rentals/${fx.rentals.pay}`);
+        const receipt = await $('#rental-receipt');
+        await receipt.waitForExist();
+        assert.ok(!(await receipt.isDisplayed()));
+        await a.scrollClick('[aria-controls="rental-receipt"]');
+        await receipt.waitForDisplayed();
+        assert.ok((await receipt.getText()).includes('MOD-PAY-2'));
+        await a.scrollClick('[aria-label="Close receipt"]');
+        await receipt.waitForDisplayed({ reverse: true });
+      }
     });
   });
 

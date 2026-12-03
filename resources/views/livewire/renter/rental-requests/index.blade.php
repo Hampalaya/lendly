@@ -42,7 +42,7 @@
                                     <x-record-action :href="route('renter.rental-requests.agreement', $request)" icon="clipboard-list" label="Review Rental Agreement" wire:navigate />
                                 @endif
                                 @if (! $request->rental && $request->isCancellableByRenter())
-                                    <x-record-action icon="x-mark" label="Cancel Request" tone="danger" wire:click="startCancelling({{ $request->id }})" />
+                                    <x-record-action icon="x-mark" label="Cancel Request" wire:click="startCancelling({{ $request->id }})" />
                                 @endif
                             </x-slot:actions>
                         @endif
@@ -56,7 +56,7 @@
                                     <x-input-error :messages="$errors->get('cancellation_reason')" class="mt-2" />
                                     <div class="mt-3 flex justify-end gap-3">
                                         <button type="button" wire:click="$set('cancelling', null)" class="min-h-11 px-3 text-sm font-medium text-slate-600">Keep Request</button>
-                                        <button type="submit" wire:loading.attr="disabled" wire:target="cancel" wire:confirm="Cancel this rental request?" class="min-h-11 rounded-lg bg-rose-600 px-4 text-sm font-semibold text-white disabled:opacity-60">Confirm Cancellation</button>
+                                        <x-danger-button type="submit" wire:loading.attr="disabled" wire:target="cancel" wire:confirm="Cancel this rental request?">Confirm Cancellation</x-danger-button>
                                     </div>
                                 </form>
                             </x-slot:footer>

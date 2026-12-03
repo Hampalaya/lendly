@@ -99,7 +99,7 @@ class RegistrationTest extends TestCase
 
         $this->get($verificationUrl)->assertRedirect(route('identity.verify', absolute: false));
         $this->get(route('identity.verify'))->assertOk()
-            ->assertSee('Submit your ID for review.')
+            ->assertSee('Photo ID type')
             ->assertSee('Privacy and consent')
             ->assertSee('type="file"', false)->assertDontSee('Identity verified');
 

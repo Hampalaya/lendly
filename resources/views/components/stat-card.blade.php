@@ -1,28 +1,37 @@
-@props(['label', 'value', 'hint' => null, 'icon' => null, 'accent' => 'blue'])
+@props(['label', 'value', 'hint' => null, 'icon' => null, 'accent' => 'blue', 'href' => null, 'artwork' => null])
 
 @php
-    $accents = [
-        'blue' => ['border' => 'border-l-blue-600', 'iconBg' => 'bg-blue-50 text-blue-600'],
-        'indigo' => ['border' => 'border-l-indigo-600', 'iconBg' => 'bg-indigo-50 text-indigo-600'],
-        'emerald' => ['border' => 'border-l-emerald-600', 'iconBg' => 'bg-emerald-50 text-emerald-600'],
-        'amber' => ['border' => 'border-l-amber-600', 'iconBg' => 'bg-amber-50 text-amber-600'],
-        'rose' => ['border' => 'border-l-rose-600', 'iconBg' => 'bg-rose-50 text-rose-600'],
+    $tones = [
+        'blue' => 'bg-blue-100 text-blue-700',
+        'indigo' => 'bg-indigo-100 text-indigo-700',
+        'emerald' => 'bg-emerald-100 text-emerald-800',
+        'amber' => 'bg-amber-100 text-amber-800',
+        'rose' => 'bg-rose-100 text-rose-700',
     ];
-
-    $style = $accents[$accent] ?? $accents['blue'];
 @endphp
 
-<div {{ $attributes->merge(['class' => 'rounded-xl border border-slate-200 border-l-4 ' . $style['border'] . ' bg-white p-5 shadow-sm']) }}>
-    <div class="flex items-start justify-between gap-3">
-        <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ $label }}</p>
+@if ($href)
+    <a href="{{ $href }}" {{ $attributes->class(['metric-card metric-card--linked']) }}>
+@else
+    <div {{ $attributes->class(['metric-card']) }}>
+@endif
+    @if ($artwork)
+        <x-metric-artwork :name="$artwork" />
+    @endif
+    <div class="flex items-start justify-between gap-2">
+        <p class="text-sm font-semibold leading-5 {{ $href ? 'text-blue-800' : 'text-slate-600' }}">{{ $label }}</p>
         @if ($icon)
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full {{ $style['iconBg'] }}">
-                <x-icon :name="$icon" class="h-4 w-4" />
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg {{ $tones[$accent] ?? $tones['blue'] }}">
+                <x-icon :name="$icon" class="h-4 w-4" aria-hidden="true" />
             </span>
         @endif
     </div>
-    <p class="mt-2 text-2xl font-bold text-slate-900">{{ $value }}</p>
+    <p class="metric-card__value"><span>{{ $value }}</span></p>
     @if ($hint)
-        <p class="mt-1 text-xs text-slate-400">{{ $hint }}</p>
+        <p class="mt-1 text-xs leading-5 text-slate-600"><span>{{ $hint }}</span></p>
     @endif
-</div>
+@if ($href)
+    </a>
+@else
+    </div>
+@endif

@@ -1,11 +1,13 @@
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('adminRentalDetail', () => ({
         activeTab: 'overview',
+        summaryOpen: false,
         historyOpen: false,
         tabs: ['overview', 'payments', 'agreement', 'evidence', 'actions'],
 
         selectTab(tab, focus = false) {
             this.activeTab = tab;
+            this.$refs.panelBody.scrollTop = 0;
             if (focus) {
                 this.$nextTick(() => this.$refs.tabs.querySelector(`#rental-tab-${tab}`).focus());
             }

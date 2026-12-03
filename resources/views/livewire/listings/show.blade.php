@@ -1,8 +1,8 @@
-<div class="listing-detail-page min-h-screen bg-slate-50" wire:poll.15s.visible x-data="{ previousBodyOverflow: '' }">
-    <x-page-header eyebrow="Lendly marketplace" :title="$listing->name" :subtitle="$listing->location" />
+<div class="listing-detail-page min-h-screen" wire:poll.15s.visible x-data="{ previousBodyOverflow: '' }">
+    <x-page-header :panel="true" eyebrow="Marketplace" :title="$listing->name" :subtitle="$listing->location" />
     <x-identity-review-notice :owner="$listing->owner" id="listing-identity-notice" />
 
-    <div class="listing-detail-content w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div class="listing-detail-content mx-auto max-w-screen-2xl px-4 py-6 sm:px-6 lg:px-8">
         @if (session('status'))
             <div class="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700" role="status">{{ session('status') }}</div>
         @endif
@@ -12,7 +12,6 @@
                 <x-icon name="chevron-down" class="h-4 w-4 rotate-90" aria-hidden="true" /> Back to browse
             </a>
             <div class="flex flex-wrap items-center gap-2">
-                <x-category-badge :category="$listing->category" />
                 @if ($listing->subcategory)
                     <x-badge color="slate">{{ $listing->subcategory->name }}</x-badge>
                 @endif
@@ -30,38 +29,29 @@
         <div class="listing-detail-grid">
             <div class="listing-detail-primary">
                 @php $photoUrls = $listing->images->map(fn ($image) => $image->url())->values(); @endphp
-                <section class="listing-detail-card listing-detail-gallery overflow-hidden rounded-2xl border border-slate-200 bg-white" x-data="{ photos: @js($photoUrls), selectedPhoto: 0 }" aria-labelledby="item-photos-title">
-                    <div class="flex items-center justify-between gap-3 p-5 sm:p-6">
-                        <div class="flex items-center gap-3">
-                            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600"><x-icon name="camera" class="h-5 w-5" aria-hidden="true" /></span>
-                            <h2 id="item-photos-title" class="text-base font-bold text-slate-900">Item photos</h2>
-                        </div>
+                <section class="listing-detail-card listing-detail-gallery overflow-hidden" x-data="{ photos: @js($photoUrls), selectedPhoto: 0 }" aria-labelledby="item-photos-title">
+                    <h2 id="item-photos-title" class="sr-only">Item photos</h2>
+                    <div class="listing-detail-photo relative aspect-[4/3] bg-slate-100">
+                        <x-category-badge :category="$listing->category" class="absolute left-3 top-3 shadow-sm" />
                         @if ($photoUrls->isNotEmpty())
-                            <span class="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500" aria-live="polite"><span x-text="selectedPhoto + 1">1</span> / {{ $photoUrls->count() }}</span>
-                        @endif
-                    </div>
-                    <div class="px-5 pb-5 sm:px-6 sm:pb-6">
-                        @if ($photoUrls->isNotEmpty())
-                            <div class="listing-detail-photo aspect-[4/3] overflow-hidden rounded-xl bg-slate-100 p-4">
-                                <img src="{{ $photoUrls->first() }}" :src="photos[selectedPhoto]" alt="{{ $listing->name }} — photo 1" :alt="@js($listing->name) + ' — photo ' + (selectedPhoto + 1)" class="h-full w-full object-contain" />
-                            </div>
-                            @if ($photoUrls->count() > 1)
-                                <div class="mt-4 flex flex-wrap gap-2" aria-label="Choose an item photo">
-                                    @foreach ($photoUrls as $photoUrl)
-                                        <button type="button" @click="selectedPhoto = {{ $loop->index }}" :aria-pressed="selectedPhoto === {{ $loop->index }}" :class="selectedPhoto === {{ $loop->index }} ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200'" aria-label="View item photo {{ $loop->iteration }}" class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-slate-50 p-1 transition hover:border-blue-300 focus:outline-none focus:ring-4 focus:ring-blue-100">
-                                            <img src="{{ $photoUrl }}" alt="{{ $listing->name }} thumbnail {{ $loop->iteration }}" class="h-full w-full object-contain" loading="lazy" />
-                                        </button>
-                                    @endforeach
-                                </div>
-                            @endif
+                            <img src="{{ $photoUrls->first() }}" :src="photos[selectedPhoto]" alt="{{ $listing->name }} — photo 1" :alt="@js($listing->name) + ' — photo ' + (selectedPhoto + 1)" class="h-full w-full object-contain" />
+                            <span class="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-sm" aria-live="polite"><span x-text="selectedPhoto + 1">1</span> / {{ $photoUrls->count() }}</span>
                         @else
-                            <div class="flex h-64 flex-col items-center justify-center gap-3 rounded-xl bg-slate-100 px-6 text-center sm:h-72">
-                                <span class="grid h-16 w-16 place-items-center rounded-2xl bg-white text-slate-400"><x-icon name="camera" class="h-8 w-8" aria-hidden="true" /></span>
+                            <div class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+                                <x-icon :name="$listing->category->style()['icon']" class="h-12 w-12 text-slate-400" aria-hidden="true" />
                                 <p class="text-sm font-semibold text-slate-600">No photos added yet</p>
-                                <p class="max-w-xs text-xs leading-5 text-slate-500">Check the item details below for more information.</p>
                             </div>
                         @endif
                     </div>
+                    @if ($photoUrls->count() > 1)
+                        <div class="flex flex-wrap gap-2 border-t border-slate-100 p-4" aria-label="Choose an item photo">
+                            @foreach ($photoUrls as $photoUrl)
+                                <button type="button" @click="selectedPhoto = {{ $loop->index }}" :aria-pressed="selectedPhoto === {{ $loop->index }}" :class="selectedPhoto === {{ $loop->index }} ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-200'" aria-label="View item photo {{ $loop->iteration }}" class="h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-slate-50 p-1 transition hover:border-blue-300 focus:outline-none focus:ring-4 focus:ring-blue-100">
+                                    <img src="{{ $photoUrl }}" alt="{{ $listing->name }} thumbnail {{ $loop->iteration }}" class="h-full w-full object-contain" loading="lazy" />
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
                 </section>
 
                 <x-listing-detail-panel title="About this item" icon="archive" class="listing-detail-about">
@@ -123,7 +113,7 @@
             </div>
 
             <aside class="listing-detail-sidebar" aria-label="Rental rates, availability, and owner">
-                <section class="listing-detail-card listing-detail-booking overflow-hidden rounded-2xl border border-blue-200 bg-white" aria-labelledby="rental-rates-title">
+                <section class="listing-detail-card listing-detail-booking overflow-hidden" aria-labelledby="rental-rates-title">
                     <div class="border-b border-blue-100 bg-blue-50/70 p-5 sm:p-6">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <h2 id="rental-rates-title" class="text-base font-bold text-slate-900">Rental rates</h2>
@@ -146,18 +136,24 @@
                             <button type="button" disabled class="mt-6 min-h-12 w-full cursor-not-allowed rounded-xl bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-500">Currently unavailable</button>
                             <p class="mt-3 text-center text-xs leading-5 text-slate-500">This item is paused or has no upcoming available dates.</p>
                         @elseif (! auth()->check())
-                            <div class="mt-6 flex items-stretch gap-2">
-                                <a href="{{ route('login') }}" wire:navigate class="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"><x-icon name="clipboard-list" class="h-4 w-4" aria-hidden="true" /> Log in to request</a>
-                                <a href="{{ route('listings.message', $listing) }}" wire:navigate aria-label="Message owner" title="Message owner" class="grid min-h-12 w-12 shrink-0 place-items-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600 transition hover:border-blue-300 hover:bg-blue-100 focus:outline-none focus:ring-4 focus:ring-blue-100"><x-icon name="chat" class="h-5 w-5" aria-hidden="true" /></a>
+                            <div class="mt-6 flex flex-wrap items-stretch gap-2">
+                                <a href="{{ route('login') }}" wire:navigate class="icon-action flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold"><x-icon name="clipboard-list" class="h-4 w-4" aria-hidden="true" /> Log in to request</a>
+                                <a href="{{ route('listings.message', $listing) }}" wire:navigate aria-label="Message owner" class="icon-action inline-flex min-h-12 items-center gap-2 rounded-xl px-2 text-sm font-semibold">
+                                    <x-icon name="chat" class="h-4 w-4" aria-hidden="true" />
+                                    Message owner
+                                </a>
                             </div>
                             <p class="mt-3 text-center text-xs leading-5 text-slate-500">Log in to choose your rental dates and send a request.</p>
                         @elseif (auth()->id() === $listing->owner_id)
                             <button type="button" disabled class="mt-6 min-h-12 w-full cursor-not-allowed rounded-xl bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-500">This is your listing</button>
                         @elseif ($listing->isPublished() && auth()->user()->isRenter() && auth()->user()->activeInterface() === 'renter')
-                            <div class="mt-6 flex items-stretch gap-2">
+                            <div class="mt-6 flex flex-wrap items-stretch gap-2">
                                 <button type="button" x-on:click="previousBodyOverflow = document.body.style.overflow; $refs.rentalRequestModal.showModal(); document.body.style.overflow = 'hidden'" aria-haspopup="dialog" aria-controls="rental-request-modal" class="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"><x-icon name="clipboard-list" class="h-4 w-4" aria-hidden="true" /> Request to rent</button>
                                 @can('message', $listing)
-                                    <a href="{{ route('listings.message', $listing) }}" wire:navigate aria-label="Message owner" title="Message owner" class="grid min-h-12 w-12 shrink-0 place-items-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600 transition hover:border-blue-300 hover:bg-blue-100 focus:outline-none focus:ring-4 focus:ring-blue-100"><x-icon name="chat" class="h-5 w-5" aria-hidden="true" /></a>
+                                    <a href="{{ route('listings.message', $listing) }}" wire:navigate aria-label="Message owner" class="icon-action inline-flex min-h-12 items-center gap-2 rounded-xl px-2 text-sm font-semibold">
+                                        <x-icon name="chat" class="h-4 w-4" aria-hidden="true" />
+                                        Message owner
+                                    </a>
                                 @endcan
                             </div>
                             <p class="mt-3 text-center text-xs leading-5 text-slate-500">Choose your dates next. Your request needs the owner’s approval.</p>

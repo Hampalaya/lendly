@@ -5,10 +5,10 @@ namespace App\Livewire\Admin;
 use App\Enums\DisputeStatus;
 use App\Enums\ListingStatus;
 use App\Enums\RentalStatus;
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Livewire\Concerns\FiltersRecords;
 use App\Models\Dispute;
+use App\Models\IdentitySubmission;
 use App\Models\Listing;
 use App\Models\Rental;
 use App\Models\User;
@@ -86,19 +86,6 @@ class Dashboard extends Component
             ];
         });
 
-        // Every member can act as both an owner and a renter, so these are
-        // deliberately not a partition (a member with both a listing and a
-        // rental request counts in both bars) — they measure actual usage
-        // of each capability, not a mutually-exclusive account type anymore.
-        $activeOwnersCount = User::has('listings')->count();
-        $activeRentersCount = User::has('rentalRequests')->count();
-
-        $usersByRole = [
-            ['label' => 'Active as Owner', 'value' => $activeOwnersCount, 'color' => 'bg-blue-600'],
-            ['label' => 'Active as Renter', 'value' => $activeRentersCount, 'color' => 'bg-slate-500'],
-            ['label' => 'Admins', 'value' => User::where('role', UserRole::Admin)->count(), 'color' => 'bg-amber-500'],
-        ];
-
         $rentalsByStatus = collect(RentalStatus::cases())->map(fn (RentalStatus $status) => [
             'label' => $status->label(),
             'value' => Rental::withCurrentStatus($status)->count(),
@@ -114,8 +101,7 @@ class Dashboard extends Component
         return view('livewire.admin.dashboard', [
             'users' => $users,
             'totalUsers' => User::count(),
-            'activeOwnersCount' => $activeOwnersCount,
-            'activeRentersCount' => $activeRentersCount,
+            'pendingIdentityCount' => IdentitySubmission::where('status', 'pending')->count(),
             'suspendedUsers' => User::where('status', UserStatus::Suspended)->count(),
             'activeListingsCount' => Listing::where('status', ListingStatus::Published)->count(),
             'pendingListingsCount' => Listing::where('status', ListingStatus::PendingApproval)->count(),
@@ -126,7 +112,6 @@ class Dashboard extends Component
             'transactionValue' => (clone $paidRentals)->sum('total_amount'),
             'platformRevenue' => (clone $paidRentals)->sum('commission_amount'),
             'monthlyRevenue' => $monthlyRevenue,
-            'usersByRole' => $usersByRole,
             'rentalsByStatus' => $rentalsByStatus,
         ]);
     }

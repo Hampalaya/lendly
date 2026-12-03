@@ -1,23 +1,19 @@
-@props(['icon', 'label', 'href' => null, 'tone' => 'default'])
+@props(['icon', 'label', 'href' => null])
 
 @php
-    $colors = match ($tone) {
-        'success' => 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
-        'danger' => 'bg-rose-50 text-rose-700 hover:bg-rose-100',
-        default => 'bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-700',
-    };
     $actionAttributes = $attributes->class([
-        'grid h-10 w-10 shrink-0 place-items-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60',
-        $colors,
+        'record-action inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60',
     ])->merge(['aria-label' => $label, 'title' => $label]);
 @endphp
 
 @if ($href)
     <a href="{{ $href }}" {{ $actionAttributes }}>
-        <x-icon :name="$icon" aria-hidden="true" />
+        <x-icon :name="$icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+        {{ $label }}
     </a>
 @else
     <button type="button" {{ $actionAttributes }}>
-        <x-icon :name="$icon" aria-hidden="true" />
+        <x-icon :name="$icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+        {{ $label }}
     </button>
 @endif

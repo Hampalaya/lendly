@@ -34,10 +34,10 @@
                         <x-slot:actions>
                             <x-record-action :href="route('listings.show', $listing)" icon="search" label="View Listing" aria-label="View {{ $listing->name }}" target="_blank" rel="noopener" />
                             @if ($listing->status->value === 'pending_approval')
-                                <x-record-action icon="check" label="Approve Listing" tone="success" aria-label="Approve {{ $listing->name }}" wire:click="approve({{ $listing->id }})" wire:loading.attr="disabled" wire:target="approve({{ $listing->id }}), startRejecting({{ $listing->id }}), confirmReject" />
-                                <x-record-action icon="x-mark" label="Reject Listing" tone="danger" aria-label="Reject {{ $listing->name }}" wire:click="startRejecting({{ $listing->id }})" wire:loading.attr="disabled" wire:target="approve({{ $listing->id }}), startRejecting({{ $listing->id }}), confirmReject" />
+                                <x-record-action icon="check" label="Approve Listing" aria-label="Approve {{ $listing->name }}" wire:click="approve({{ $listing->id }})" wire:loading.attr="disabled" wire:target="approve({{ $listing->id }}), startRejecting({{ $listing->id }}), confirmReject" />
+                                <x-record-action icon="x-mark" label="Reject Listing" aria-label="Reject {{ $listing->name }}" wire:click="startRejecting({{ $listing->id }})" wire:loading.attr="disabled" wire:target="approve({{ $listing->id }}), startRejecting({{ $listing->id }}), confirmReject" />
                             @elseif ($listing->status->value === 'published')
-                                <x-record-action icon="trash" label="Remove Listing" tone="danger" aria-label="Remove {{ $listing->name }}" wire:click="remove({{ $listing->id }})" wire:loading.attr="disabled" wire:target="remove({{ $listing->id }})" />
+                                <x-record-action icon="trash" label="Remove Listing" aria-label="Remove {{ $listing->name }}" wire:click="remove({{ $listing->id }})" wire:loading.attr="disabled" wire:target="remove({{ $listing->id }})" />
                             @endif
                         </x-slot:actions>
 
@@ -49,10 +49,10 @@
                                     <x-input-error :messages="$errors->get('rejection_reason')" class="mt-2" />
                                     <div class="mt-3 flex flex-wrap justify-end gap-2">
                                         <button type="button" wire:click="$set('rejecting', null)" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2">Cancel</button>
-                                        <button type="button" wire:click="confirmReject" wire:loading.attr="disabled" wire:target="confirmReject" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60">
+                                        <x-danger-button type="button" wire:click="confirmReject" wire:loading.attr="disabled" wire:target="confirmReject">
                                             <span wire:loading.remove wire:target="confirmReject">Confirm rejection</span>
                                             <span wire:loading wire:target="confirmReject">Rejecting&hellip;</span>
-                                        </button>
+                                        </x-danger-button>
                                     </div>
                                 </div>
                             </x-slot:footer>

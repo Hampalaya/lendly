@@ -134,7 +134,7 @@ class PhaseSixUsabilityTest extends TestCase
             ->set('filter', 'requested')->assertViewHas('rentalRequests', fn ($rows) => $rows->isEmpty());
     }
 
-    public function test_notifications_search_read_and_category_filters_preserve_account_and_interface_scope(): void
+    public function test_notifications_search_category_and_mark_all_read_preserve_account_and_interface_scope(): void
     {
         $member = User::factory()->create();
         $other = User::factory()->create();
@@ -142,9 +142,12 @@ class PhaseSixUsabilityTest extends TestCase
         $member->notify(new TalaNotification('listing_update', 'Owner camera update', 'Published', route('owner.listings.index')));
         $other->notify(new TalaNotification('verification_update', 'Private identity pending', 'Other account', route('identity.verify')));
         $this->withSession(['active_interface' => 'renter']);
-        Livewire::actingAs($member)->test(Notifications::class)->set('recordSearch', 'pending')->set('typeFilter', 'verification')->set('filter', 'unread')
-            ->assertViewHas('notifications', fn ($rows) => $rows->count() === 1 && $rows->first()->notifiable_id === $member->id)
-            ->call('markAllAsRead')->set('filter', 'read')->assertViewHas('notifications', fn ($rows) => $rows->count() === 1)
+        Livewire::actingAs($member)->test(Notifications::class)
+            ->assertSeeText('Mark all read')
+            ->assertSeeText('Newest first')
+            ->set('recordSearch', 'pending')->set('typeFilter', 'verification')
+            ->assertViewHas('notifications', fn ($rows) => $rows->count() === 1 && $rows->first()->notifiable_id === $member->id && $rows->first()->read_at === null)
+            ->call('markAllAsRead')->assertViewHas('notifications', fn ($rows) => $rows->count() === 1 && $rows->first()->read_at !== null)
             ->set('typeFilter', 'listings')->set('recordSearch', '')->assertViewHas('notifications', fn ($rows) => $rows->isEmpty());
         $this->assertSame(1, $other->unreadNotifications()->count());
         $this->assertSame(1, $member->unreadNotifications()->count());

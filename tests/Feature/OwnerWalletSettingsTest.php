@@ -258,8 +258,10 @@ class OwnerWalletSettingsTest extends TestCase
         $owner = User::factory()->create();
         $component = Livewire::actingAs($owner)->test(Settings::class);
         foreach ([...array_keys(OwnerPaymentSetting::PROVIDERS), 'gcash'] as $index => $provider) {
-            $component->call('addWallet')->assertSet('editingId', null)->assertSet('account_name', '')
+            $component->call('toggleWalletForm')->assertSet('editingId', null)->assertSet('account_name', '')
                 ->set('provider', $provider)->set('account_name', 'Wallet '.$index)
+                ->call('toggleWalletForm')->assertSet('showForm', false)
+                ->call('toggleWalletForm')->assertSet('showForm', true)->assertSet('account_name', 'Wallet '.$index)
                 ->set('qr_image', $this->qrImage())->call('save')->assertHasNoErrors()->assertSet('showForm', false);
         }
 

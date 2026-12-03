@@ -1,78 +1,57 @@
 <div>
-    <x-page-header :panel="true" eyebrow="Administration" title="Admin dashboard" subtitle="Platform overview and user management." />
+    <x-page-header :panel="true" class="page-header--rental-items" eyebrow="Platform management" title="Admin dashboard"
+                   subtitle="Review identity submissions and listings, track rentals, and resolve disputes." />
 
-    <div class="w-full space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <x-stat-card label="Total users" :value="$totalUsers" hint="{{ $suspendedUsers }} suspended" icon="user-circle" accent="blue" />
-            <x-stat-card label="Active listings" :value="$activeListingsCount" hint="{{ $pendingListingsCount }} pending approval" icon="list" accent="blue" />
-            <x-stat-card label="Active rentals" :value="$activeRentalsCount" hint="{{ $overdueRentalsCount }} overdue" icon="archive" accent="emerald" />
-            <x-stat-card label="Completed rentals" :value="$completedRentalsCount" icon="archive" accent="emerald" />
-            <x-stat-card label="Accrued processing fees" :value="'₱' . number_format($platformRevenue, 2)" hint="Earned fees; owner-wallet remittances are handled manually" icon="archive" accent="indigo" />
-            <x-stat-card label="Open disputes" :value="$openDisputesCount" icon="scale" accent="rose" />
+    <div class="w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <section aria-label="Platform overview" class="dashboard-metrics--admin grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <x-stat-card label="Total users" href="#user-directory" :value="$totalUsers" hint="{{ $suspendedUsers }} suspended" artwork="users" />
+            <x-stat-card label="Active listings" :href="route('admin.listings.index')" :value="$activeListingsCount" artwork="listings" />
+            <x-stat-card label="Active rentals" :href="route('admin.rentals.index', ['status' => 'active'])" :value="$activeRentalsCount" artwork="keys" />
+            <x-stat-card label="Accrued processing fees" :value="'₱' . number_format($platformRevenue, 2)" hint="Owner remittances are tracked manually" artwork="fees" />
+        </section>
+
+        <div class="grid gap-5 lg:grid-cols-2">
+            <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-900">Review queues</h2>
+                <ul class="mt-3 divide-y divide-slate-100">
+                    @foreach ([
+                        ['Identity submissions', $pendingIdentityCount, route('admin.identity-submissions.index')],
+                        ['Listings awaiting approval', $pendingListingsCount, route('admin.listings.index', ['filter' => 'pending_approval'])],
+                        ['Open disputes', $openDisputesCount, route('admin.disputes.index')],
+                        ['Overdue rentals', $overdueRentalsCount, route('admin.rentals.index', ['status' => 'overdue'])],
+                    ] as [$label, $count, $url])
+                        <li>
+                            <a href="{{ $url }}" wire:navigate class="flex items-center gap-3 rounded-md px-2 py-3 text-sm font-semibold text-blue-800 hover:bg-blue-50 focus-visible:bg-blue-50">
+                                <span class="flex-1">{{ $label }}</span>
+                                <span @class(['rounded-full px-2.5 py-0.5 tabular-nums', 'bg-amber-100 text-amber-900' => $count > 0, 'bg-slate-100 text-slate-600' => $count === 0])>{{ $count }}</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+
+            <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-900">Rentals by status</h2>
+                <div class="my-4">
+                    @if ($rentalsByStatus->isEmpty())
+                        <p class="text-sm text-slate-600">No rentals yet.</p>
+                    @else
+                        <x-pie-chart :data="$rentalsByStatus" />
+                    @endif
+                </div>
+                <a href="{{ route('admin.rentals.index', ['status' => 'completed']) }}" wire:navigate class="text-sm font-medium text-blue-700 hover:underline">Completed rentals ({{ $completedRentalsCount }})</a>
+            </section>
         </div>
 
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div class="flex items-center gap-2.5">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                        <x-icon name="chart-bar" class="h-4 w-4" />
-                    </span>
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wide text-blue-600">Trend</p>
-                        <h2 class="text-base font-bold text-slate-900">Accrued processing fees, last 6 months</h2>
-                    </div>
-                </div>
-                <div class="mt-5">
-                    <x-line-chart :data="$monthlyRevenue" color="#2563eb" />
-                </div>
-            </div>
-
-            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div class="flex items-center gap-2.5">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                        <x-icon name="user-circle" class="h-4 w-4" />
-                    </span>
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Breakdown</p>
-                        <h2 class="text-base font-bold text-slate-900">Member activity</h2>
-                    </div>
-                </div>
-                <div class="mt-5">
-                    <x-bar-chart :data="$usersByRole" />
-                </div>
-            </div>
-        </div>
-
-        @if ($rentalsByStatus->isNotEmpty())
-            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div class="flex items-center gap-2.5">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                        <x-icon name="archive" class="h-4 w-4" />
-                    </span>
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-600">Pipeline</p>
-                        <h2 class="text-base font-bold text-slate-900">Rentals by status</h2>
-                    </div>
-                </div>
-                <div class="mt-5">
-                    <x-pie-chart :data="$rentalsByStatus" />
-                </div>
-            </div>
-        @endif
+        <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="text-lg font-bold text-slate-900">Processing fees over time</h2>
+            <p class="mt-1 text-sm text-slate-600">Last 6 months, by payment month</p>
+            <x-line-chart :data="$monthlyRevenue" color="#2563eb" class="mx-auto mt-4 max-w-3xl overflow-x-auto" />
+        </section>
 
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                        <x-icon name="user-circle" class="h-4 w-4" />
-                    </span>
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wide text-blue-600">Directory</p>
-                        <h2 class="text-base font-bold text-slate-900">Users</h2>
-                    </div>
-                </div>
-            </div>
-
+            <h2 id="user-directory" class="text-lg font-bold text-slate-900">User directory</h2>
             <x-record-toolbar class="mt-3" :filter="$userStatus" :sort="$recordSort" :filters="['all' => 'All Accounts', 'active' => 'Active', 'suspended' => 'Suspended']" search-model="search" filter-model="userStatus" placeholder="Search by name or email..." search-label="Search users" label="User directory controls" />
             <div class="mt-4 overflow-hidden overflow-x-auto rounded-xl border border-slate-200">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -113,7 +92,7 @@
                                             type="button"
                                             wire:click="toggleSuspension({{ $user->id }})"
                                             wire:confirm="Are you sure you want to {{ $user->isSuspended() ? 'reactivate' : 'suspend' }} {{ $user->name }}?"
-                                            class="text-xs font-medium {{ $user->isSuspended() ? 'text-blue-600 hover:text-blue-800' : 'text-rose-600 hover:text-rose-800' }}"
+                                            class="{{ $user->isSuspended() ? 'text-xs font-medium text-blue-600 hover:text-blue-800' : 'ui-button ui-button--danger' }}"
                                         >
                                             {{ $user->isSuspended() ? 'Reactivate' : 'Suspend' }}
                                         </button>

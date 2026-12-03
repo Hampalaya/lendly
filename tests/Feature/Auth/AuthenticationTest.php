@@ -39,8 +39,8 @@ class AuthenticationTest extends TestCase
             ->assertNoRedirect()
             ->assertSet('showInterfacePicker', true)
             ->assertSee('How would you like to use Lendly?')
-            ->assertSee('Renter interface')
-            ->assertSee('Owner interface');
+            ->assertSeeText('Renter')
+            ->assertSeeText('Owner');
 
         $this->assertGuest();
         $this->get('/dashboard')->assertRedirect('/login');
@@ -376,13 +376,15 @@ class AuthenticationTest extends TestCase
             ->assertSeeVolt('layout.sidebar');
     }
 
-    public function test_users_can_logout(): void
+    #[\PHPUnit\Framework\Attributes\TestWith(['layout.sidebar'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['layout.account-menu'])]
+    public function test_users_can_logout(string $menu): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user);
 
-        $component = Volt::test('layout.sidebar');
+        $component = Volt::test($menu);
 
         $component->call('logout');
 

@@ -24,13 +24,16 @@
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 translate-y-1 scale-95"
         class="absolute right-2 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] origin-top-right overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_22px_65px_rgba(15,45,95,0.20)] sm:right-4">
-        <div class="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-white to-blue-50/80 px-4 py-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-x-2 border-b border-slate-100 bg-gradient-to-r from-white to-blue-50/80 px-4 py-3.5">
             <div>
                 <p class="text-sm font-bold text-[#071a3d]">Notifications</p>
-                <p class="mt-0.5 text-[11px] text-slate-400">Recent activity on your account</p>
+                <p class="mt-0.5 text-xs text-slate-600">Recent activity on your account</p>
             </div>
             @if ($unreadCount > 0)
-                <button type="button" wire:click="markAllAsRead" class="rounded-full bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-600 transition hover:bg-blue-100 hover:text-blue-800">Mark all read</button>
+                <button type="button" wire:click="markAllAsRead" class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-colors">
+                    <x-icon name="envelope-open" class="h-4 w-4" aria-hidden="true" />
+                    Mark all read
+                </button>
             @endif
         </div>
 
@@ -46,7 +49,7 @@
                     @endif
                     <p class="text-sm font-semibold text-slate-800 transition group-hover:text-blue-800">{{ $notification->data['title'] }}</p>
                     <p class="mt-1 text-xs leading-5 text-slate-500">{{ $notification->data['message'] }}</p>
-                    <p class="mt-1.5 text-[11px] font-medium text-slate-400">{{ $notification->created_at->diffForHumans() }}</p>
+                    <p class="mt-1.5 text-xs font-medium text-slate-600">{{ $notification->created_at->diffForHumans() }}</p>
                 </a>
             @empty
                 <div class="px-4 py-9 text-center">
@@ -54,14 +57,13 @@
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" /></svg>
                     </span>
                     <p class="mt-3 text-sm font-semibold text-slate-700">You're all caught up</p>
-                    <p class="mt-1 text-xs text-slate-400">New activity will appear here.</p>
+                    <p class="mt-1 text-xs text-slate-600">New activity will appear here.</p>
                 </div>
             @endforelse
         </div>
 
         <a href="{{ route('notifications.index') }}" wire:navigate class="group flex items-center justify-center gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-xs font-bold text-blue-600 transition hover:bg-blue-50 hover:text-blue-800">
             View all notifications
-            <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
         </a>
     </div>
 </div>

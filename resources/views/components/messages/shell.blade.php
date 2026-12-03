@@ -36,11 +36,10 @@
                     title="{{ $threadSort === 'latest' ? 'Latest activity first' : 'Oldest activity first' }}"
                     wire:loading.attr="disabled"
                     wire:target="toggleThreadSort"
-                    class="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-slate-600 transition hover:bg-blue-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                    class="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold transition-colors disabled:opacity-50"
                 >
-                    <svg class="h-5 w-5 {{ $threadSort === 'oldest' ? 'rotate-180' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m-6-6 6 6 6-6" />
-                    </svg>
+                    <x-icon :name="$threadSort === 'oldest' ? 'sort-ascending' : 'sort-descending'" class="h-4 w-4" aria-hidden="true" />
+                    {{ $threadSort === 'oldest' ? 'Oldest first' : 'Latest first' }}
                 </button>
             </div>
             <div class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-2 py-3">

@@ -309,7 +309,7 @@ describe('Integration tests — remaining requirements', () => {
     it('IT-63 account closure is blocked while rentals are open (FR-88)', async () => {
       await loginAs(fx.users.renter.email, 'renter');
       await browser.url('/profile');
-      await a.scrollClick('button[x-on\\:click*="confirm-user-deletion"]');
+      await a.scrollClick('button[aria-controls="confirm-user-deletion"]');
       await a.type('#delete_account_password', 'password');
       await a.submitWireForm('deleteUser');
       await a.waitForText('Settle your rental requests, rentals, deposits, damage claims, and disputes before deleting your account.');
@@ -318,7 +318,7 @@ describe('Integration tests — remaining requirements', () => {
     it('IT-64 a member with nothing outstanding can close the account and can no longer log in (FR-88)', async () => {
       await loginAs(fx.users.closer.email, 'renter');
       await browser.url('/profile');
-      await a.scrollClick('button[x-on\\:click*="confirm-user-deletion"]');
+      await a.scrollClick('button[aria-controls="confirm-user-deletion"]');
       await a.type('#delete_account_password', 'password');
       await a.submitWireForm('deleteUser');
       await a.waitForUrl(/^https?:\/\/[^/]+\/?$/);

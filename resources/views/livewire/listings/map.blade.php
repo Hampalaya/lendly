@@ -127,9 +127,9 @@
                 <option value="50">Within 50 km</option>
             </select>
 
-            <button type="button" wire:click="clearLocation" @click="locationNotice = ''; locationError = ''" class="grid h-10 w-10 place-items-center rounded-md bg-white text-rose-600 shadow-lg transition hover:bg-rose-50" title="Clear location" aria-label="Clear location">
+            <x-danger-button type="button" wire:click="clearLocation" x-on:click="locationNotice = ''; locationError = ''" class="ui-button--icon" title="Clear location" aria-label="Clear location">
                 <x-icon name="x-mark" class="h-5 w-5" />
-            </button>
+            </x-danger-button>
         </div>
     @endif
     </div>

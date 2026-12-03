@@ -137,6 +137,7 @@ class PublicUserReviewsTest extends TestCase
         $renter = User::factory()->create(['email' => 'private-renter@example.test', 'phone' => '09172222222', 'address' => 'Private renter address']);
         $rental = $this->rental($owner, $renter);
         $comment = '<script>alert("review")</script>';
+        $rental->listing->update(['is_available' => false]);
         RentalReviews::submit($rental, $renter, ReviewType::RenterToOwner, 4, $comment);
         $response = $this->get(route('users.show', $owner))->assertOk()->assertSee($comment)
             ->assertDontSee($comment, false)->assertSeeHtml(route('users.show', $renter));
@@ -150,10 +151,27 @@ class PublicUserReviewsTest extends TestCase
     {
         $owner = User::factory()->create();
         $renter = User::factory()->create();
-        $this->get(route('users.show', $owner))->assertOk()->assertSee('No reviews yet')->assertSee('No ratings yet');
+        $this->get(route('users.show', $owner))->assertOk()
+            ->assertSee('No reviews yet')->assertSee('No ratings yet')->assertSee('No listings to browse');
         RentalReviews::submit($this->rental($owner, $renter), $renter, ReviewType::RenterToOwner, 5, null);
         $this->get(route('users.show', $owner))->assertOk()->assertSee('Rating only')
             ->assertSee('5 out of 5 stars')->assertSee('Received reviews (1)');
+    }
+
+    public function test_profile_links_to_the_members_browsable_items_with_their_rental_rates(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $daily = $this->rental($owner, $other)->listing;
+        $hourly = $daily->replicate()->fill(['name' => 'Hourly camera', 'allows_daily_rentals' => false, 'price_per_hour' => 75]);
+        $hourly->save();
+        $otherItem = $daily->replicate()->fill(['owner_id' => $other->id, 'name' => 'Another member’s item']);
+        $otherItem->save();
+
+        $this->get(route('users.show', $owner))->assertOk()
+            ->assertSee('2 items')->assertSeeHtml(route('listings.show', $daily))->assertSee('₱100')
+            ->assertSeeHtml(route('listings.show', $hourly))->assertSee('Hourly camera')->assertSee('₱75')
+            ->assertSee('/ hour')->assertDontSee($otherItem->name);
     }
 
     public function test_public_reviews_survive_listing_and_reviewer_deletion_without_linking_deleted_accounts(): void

@@ -15,14 +15,7 @@ class Index extends Component
     use FiltersRecords;
     use WithPagination;
 
-    public string $filter = 'all';
-
     public string $typeFilter = 'all';
-
-    public function updatingFilter(): void
-    {
-        $this->resetPage();
-    }
 
     public function updatingTypeFilter(): void
     {
@@ -42,8 +35,6 @@ class Index extends Component
     public function render(): View
     {
         $query = auth()->user()->notificationsForActiveInterface()
-            ->when($this->filter === 'unread', fn ($query) => $query->whereNull('read_at'))
-            ->when($this->filter === 'read', fn ($query) => $query->whereNotNull('read_at'))
             ->when($this->typeFilter !== 'all', fn ($query) => $query->whereIn('data->type', collect(NotificationType::cases())->filter(fn ($type) => $type->category() === $this->typeFilter)->map(fn ($type) => $type->value)->all()));
         $notifications = $this->filterRecords($query->getQuery(), ['data'])->paginate(15);
 

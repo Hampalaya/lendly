@@ -1,27 +1,15 @@
 <div>
-    <x-page-header :panel="true" eyebrow="Renter interface" title="Renter dashboard" subtitle="Find items to rent and keep track of your requests and rentals." />
+    <x-page-header :panel="true" class="page-header--rental-items" eyebrow="Renting" title="Renter dashboard" subtitle="Find items to rent and keep track of your requests and rentals.">
+        <x-slot:shortcuts>
+            <a href="{{ route('listings.index') }}" wire:navigate class="ui-button ui-button--primary"><x-icon name="search" class="h-4 w-4" /> Browse items</a>
+        </x-slot:shortcuts>
+    </x-page-header>
     <div class="w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <section aria-label="Rental overview" class="lg:w-1/2">
-            <dl class="grid grid-cols-3 gap-2.5 sm:gap-3">
-                @foreach ([
-                    ['label' => 'Approved requests', 'value' => $approvedCount, 'icon' => 'check'],
-                    ['label' => 'Pending requests', 'value' => $pendingCount, 'icon' => 'clock'],
-                    ['label' => 'Active rentals', 'value' => $activeRentalsCount, 'icon' => 'archive'],
-                ] as $stat)
-                    <div class="flex min-h-28 min-w-0 flex-col justify-between rounded-xl border border-[#b7d1ed] bg-[#c9dff5] p-3 sm:min-h-32 sm:p-4">
-                        <dt class="order-2 mt-2 text-xs font-medium text-blue-950">{{ $stat['label'] }}</dt>
-                        <dd class="flex flex-wrap items-center justify-between gap-1">
-                            <span class="text-xl font-bold tabular-nums text-blue-950 sm:text-2xl">{{ $stat['value'] }}</span>
-                            <span class="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/50 text-blue-700">
-                                <x-icon :name="$stat['icon']" class="h-4 w-4" aria-hidden="true" />
-                            </span>
-                        </dd>
-                    </div>
-                @endforeach
-            </dl>
+        <section aria-label="Rental overview" class="dashboard-metrics">
+            <x-stat-card label="Approved requests" :value="$approvedCount" :href="route('renter.rental-requests.index', ['filter' => 'approved'])" artwork="completed" class="metric-card--compact-art" />
+            <x-stat-card label="Pending requests" :value="$pendingCount" :href="route('renter.rental-requests.index', ['filter' => 'requested'])" artwork="pending" class="metric-card--compact-art" />
+            <x-stat-card label="Active rentals" :value="$activeRentalsCount" :href="route('renter.rentals.index', ['filter' => 'active'])" artwork="keys" class="metric-card--compact-art" />
         </section>
-
-        <x-dashboard-progress :interface="$interface" :request-progress="$requestProgress" :member-rentals-by-status="$memberRentalsByStatus" :awaiting-agreement-count="$awaitingAgreementCount" :identity-progress="$identityProgress" :proofs-under-review-count="$proofsUnderReviewCount" />
 
         @if ($rentalsAwaitingPayment->isNotEmpty())
             <div class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
@@ -42,6 +30,8 @@
                 </div>
             </div>
         @endif
+
+        <x-dashboard-progress :interface="$interface" :request-progress="$requestProgress" :member-rentals-by-status="$memberRentalsByStatus" :awaiting-agreement-count="$awaitingAgreementCount" :identity-progress="$identityProgress" :proofs-under-review-count="$proofsUnderReviewCount" />
 
         <section aria-labelledby="recent-rental-requests" class="rounded-xl border border-slate-200 bg-white shadow-sm">
             <div class="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">

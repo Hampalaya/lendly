@@ -15,12 +15,13 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-slate-50 font-sans antialiased">
+    <body class="workspace-body font-sans text-slate-900 antialiased">
+        <a href="#main-content" class="skip-link">Skip to content</a>
         <div x-data class="min-h-screen lg:flex">
             <livewire:layout.sidebar />
 
             <div class="min-w-0 flex-1">
-                <main>
+                <main id="main-content" tabindex="-1">
                     <x-email-verification-reminder />
                     {{ $slot }}
                 </main>

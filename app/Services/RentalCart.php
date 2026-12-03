@@ -54,6 +54,18 @@ class RentalCart
         }, 3);
     }
 
+    public static function removeSelected(User $renter, array $selectedIds): void
+    {
+        DB::transaction(function () use ($renter, $selectedIds) {
+            $member = self::member($renter, lock: true);
+            $ids = self::selection($selectedIds);
+            $removed = CartItem::where('user_id', $member->id)->whereIn('id', $ids)->delete();
+            if ($removed !== count($ids)) {
+                throw ValidationException::withMessages(['selected' => 'Your cart changed. Review your selection and try again.']);
+            }
+        }, 3);
+    }
+
     public static function checkout(User $renter, array $selectedIds, bool $accepted, ?array $reviewed = null): array
     {
         $renter = self::member($renter);

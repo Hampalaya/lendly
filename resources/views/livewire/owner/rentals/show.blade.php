@@ -1,7 +1,8 @@
 <div class="owner-rental-detail rental-detail-page min-h-screen bg-slate-50" wire:poll.5s.keep-alive="refreshRental">
     <x-page-header eyebrow="Owning · My rentals" title="Manage rental" :subtitle="'Rental #' . $rental->id . ' · ' . $rental->listing->name" />
 
-    <div class="owner-rental-content w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div class="rental-detail-content w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        @if (session('status'))<p role="status" class="mb-5 rounded-xl bg-green-50 p-4 text-sm text-green-800">{{ session('status') }}</p>@endif
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
             <a href="{{ route('owner.rentals.index') }}" wire:navigate class="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-semibold text-slate-600 transition hover:text-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100">
                 <x-icon name="chevron-down" class="h-4 w-4 rotate-90" aria-hidden="true" /> Back to my rentals
@@ -9,10 +10,15 @@
             <span class="text-xs font-medium text-slate-500">Rental #{{ $rental->id }}</span>
         </div>
 
-        <x-booking-progress :rental="$rental" :owner="true" :reviewer="true" />
-        <div class="owner-rental-grid">
-            <aside class="min-w-0 space-y-6" aria-label="Rented item and earnings">
-                <section class="owner-rental-panel overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <x-booking-progress :rental="$rental" :owner="true" :reviewer="true">
+            <x-rental-summary :rental="$rental" :owner="true" />
+            @if ($rental->isCompleted() && $rental->securityDeposit)
+                @include('livewire.owner.rentals._deposit-details')
+            @endif
+        </x-booking-progress>
+        <div class="rental-detail-grid">
+            <aside class="rental-detail-sidebar" aria-label="Rented item and earnings">
+                <section class="rental-detail-item rental-panel overflow-hidden rounded-2xl border border-slate-200 bg-white">
                     @php $itemPhotos = $rental->listing->images; @endphp
                     @if ($itemPhotos->isNotEmpty())
                         <div x-data="{ selectedPhoto: @js($itemPhotos->first()->url()) }">
@@ -52,17 +58,7 @@
                 </section>
 
                 @if ($rental->paid_at)
-                    @if ($rental->payment)
-                        <x-rental-panel title="Transaction receipt" icon="calculator">
-                            <p class="mt-4 break-all font-mono text-sm">{{ $rental->payment->transaction_reference }}</p>
-                            <p class="mt-1 text-sm text-slate-500">Paid {{ $rental->payment->paid_at?->copy()->setTimezone('Asia/Manila')->format('M d, Y g:i A') ?? 'Not recorded' }} (Philippine time)</p>
-                            <p class="mt-2 text-sm">Owner: {{ $rental->owner->name }} · Renter: {{ $rental->renter->name }}</p>
-                            <p class="mt-2 font-semibold">Payment total: ₱{{ number_format($rental->payment->amount, 2) }}</p>
-                            @if (($rental->payment_destination['source'] ?? null) === 'owner_wallet')
-                                <p class="mt-3 text-sm leading-6 text-slate-600">You received the full booking amount in your e-wallet, including the processing fee and refundable security deposit. You hold the deposit and arrange any refund manually after return and inspection. Remit the processing fee manually; it is not automatically deducted from your wallet.</p>
-                            @endif
-                        </x-rental-panel>
-                    @else
+                    @if (! $rental->payment)
                         <p class="text-sm text-slate-500">No receipt is available for this payment.</p>
                     @endif
                     <x-rental-panel title="Earnings breakdown" icon="calculator" subtitle="Rental income and the refundable deposit.">
@@ -86,9 +82,9 @@
                 @endif
             </aside>
 
-            <div class="min-w-0 space-y-6">
+            <div class="rental-detail-actions">
                 <livewire:rentals.exchange-schedule :rental="$rental" :key="'owner-exchange-'.$rental->id" />
-                <section class="owner-rental-panel rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                <section class="rental-detail-overview rental-panel rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div><p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Rental overview</p><h2 class="mt-2 text-xl font-bold tracking-tight text-slate-900">Booking details</h2></div>
                         <x-badge :color="$rental->displayStatusColor()">{{ $rental->displayStatusLabel() }}</x-badge>
@@ -107,11 +103,6 @@
                         </div>
                         <a href="{{ route('rental-requests.chat', $rental->rental_request_id) }}" wire:navigate class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"><x-icon name="chat" class="h-4 w-4" aria-hidden="true" /> Message renter</a>
                     </div>
-                    <dl class="owner-rental-dates mt-5 grid gap-4">
-                        <div><dt class="text-xs text-slate-500">Start date</dt><dd class="mt-1 text-sm font-semibold text-slate-800">{{ $rental->start_date->format('M d, Y') }}</dd></div>
-                        <div><dt class="text-xs text-slate-500">End date</dt><dd class="mt-1 text-sm font-semibold text-slate-800">{{ $rental->end_date->format('M d, Y') }}</dd></div>
-                        <div><dt class="text-xs text-slate-500">Duration</dt><dd class="mt-1 text-sm font-semibold text-slate-800">{{ $rental->rental_unit === 'hour' ? $rental->rental_hours.' hours' : $rental->rental_days.' days' }}</dd></div>
-                    </dl>
                     <div class="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3"><p class="text-sm font-medium text-blue-700">Your earnings</p><p class="text-xl font-bold tracking-tight text-blue-700">₱{{ number_format($rental->ownerEarnings(), 2) }}</p></div>
                 </section>
 
@@ -223,25 +214,6 @@
                     </x-rental-panel>
                 @endif
 
-                @if ($rental->awaitingPickupConfirmation())
-                    <x-rental-panel :title="$rental->fulfillment_method->label().' confirmation'" icon="inbox" subtitle="Both you and the renter need to confirm the handover before the rental starts.">
-                        <ul class="mt-4 space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm">
-                            <li class="{{ $rental->pickup_confirmed_by_owner_at ? 'text-blue-700' : 'text-slate-500' }}">
-                                {{ $rental->pickup_confirmed_by_owner_at ? '✓ You confirmed' : 'Waiting on your confirmation' }}
-                            </li>
-                            <li class="{{ $rental->pickup_confirmed_by_renter_at ? 'text-blue-700' : 'text-slate-500' }}">
-                                {{ $rental->pickup_confirmed_by_renter_at ? '✓ Renter confirmed' : 'Waiting on renter confirmation' }}
-                            </li>
-                        </ul>
-
-                        @if (! $rental->pickup_confirmed_by_owner_at)
-                            <button type="button" wire:click="confirmPickup" wire:loading.attr="disabled" wire:target="confirmPickup" class="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:cursor-wait disabled:opacity-60">
-                                Confirm item handed over
-                            </button>
-                        @endif
-                    </x-rental-panel>
-                @endif
-
                 @if ($rental->awaitingReturnConfirmation())
                     <x-rental-panel title="Return confirmation" icon="archive" subtitle="Confirm you received the item. The rental closes automatically once you also save its returned condition.">
                         <ul class="mt-4 space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm">
@@ -334,7 +306,7 @@
                                     </div>
                                     <div>
                                         <x-input-label for="damage_photos" value="Damage photos" />
-                                        <input id="damage_photos" type="file" wire:model="damage_photos" multiple accept="image/*" class="mt-1 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-medium file:text-rose-700 hover:file:bg-rose-100">
+                                        <input id="damage_photos" type="file" wire:model="damage_photos" multiple accept="image/*" class="mt-1 block w-full text-sm text-slate-600 file:mr-4 ui-file--danger">
                                         <x-input-error :messages="$errors->get('damage_photos.*')" class="mt-2" />
                                     </div>
                                 </div>
@@ -347,32 +319,6 @@
 
 
                 @if ($rental->isCompleted())
-                    <x-rental-panel title="Security deposit" icon="calculator">
-
-                        <div class="mt-2 flex items-center gap-2">
-                            <x-badge :color="$rental->securityDeposit->status->badgeColor()">{{ $rental->securityDeposit->status->label() }}</x-badge>
-                            <span class="text-sm text-slate-500">₱{{ number_format($rental->securityDeposit->amount, 2) }} deposit amount</span>
-                        </div>
-
-                        @if ($rental->securityDeposit->released_at)
-                            <p class="mt-3 text-sm text-slate-600">Release recorded {{ $rental->securityDeposit->released_at->setTimezone('Asia/Manila')->format('M d, Y g:i A') }} (Philippine time). {{ $rental->securityDeposit->received_at ? 'The renter confirmed receipt.' : ($rental->securityDeposit->amount > $rental->securityDeposit->deducted_amount ? 'Awaiting renter receipt confirmation.' : 'No refundable balance is due.') }}</p>
-                        @endif
-                        @can('releaseDeposit', $rental)
-                            <x-action-confirmation id="deposit-release" title="Confirm deposit release" message="Have you sent the full deposit back to the renter? This records release only; it does not transfer money. The renter will confirm receipt separately." action="releaseDeposit" confirm-label="Record deposit release">
-                            <button type="button" x-on:click="$refs.confirmation.showModal()" wire:loading.attr="disabled" wire:target="releaseDeposit" class="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:cursor-wait disabled:opacity-60">
-                                Release deposit
-                            </button>
-                            </x-action-confirmation>
-                        @endcan
-                        @if ($rental->securityDeposit->status->value === 'deducted')
-                            <p class="mt-2 text-sm text-slate-600">
-                                Deducted ₱{{ number_format($rental->securityDeposit->deducted_amount, 2) }} &middot;
-                                Refunded to renter: ₱{{ number_format($rental->securityDeposit->amount - $rental->securityDeposit->deducted_amount, 2) }}
-                            </p>
-                        @elseif ($rental->securityDeposit->status->value === 'damage_claim')
-                            <p class="mt-2 text-sm text-slate-600">Waiting for the renter to accept or dispute the damage claim above.</p>
-                        @endif
-                    </x-rental-panel>
 
                     @if (auth()->id() === $rental->owner_id && $rental->owner_id !== $rental->renter_id)
                         <x-rental-panel id="reviews" title="Rate the renter" icon="star" subtitle="Optional. Your rating and comment will be published on the renter's public profile.">
@@ -400,58 +346,11 @@
                     @endif
                 @endif
 
-                <x-rental-panel title="Disputes" icon="chat" subtitle="Keep any issues and resolutions in one place.">
-                    @if (session('status'))
-                        <div class="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">{{ session('status') }}</div>
-                    @endif
-
-                    @forelse ($rental->disputes as $dispute)
-                        <div class="mb-3 rounded-lg border border-slate-200 p-3" wire:key="dispute-{{ $dispute->id }}">
-                            <div class="flex items-center gap-2">
-                                <p class="text-sm font-semibold text-slate-800">{{ $dispute->reason->label() }}</p>
-                                <x-badge :color="$dispute->status->badgeColor()">{{ $dispute->status->label() }}</x-badge>
-                            </div>
-                            <p class="mt-1 text-sm text-slate-500">{{ $dispute->description }}</p>
-                            @if ($dispute->status->value === 'resolved')
-                                <p class="mt-1 text-sm text-blue-700">Resolution: {{ $dispute->resolutionLabel() }}</p>
-                                @if ($dispute->resolution_notes)
-                                    <p class="mt-1 text-sm text-slate-500">{{ $dispute->resolution_notes }}</p>
-                                @endif
-                            @endif
-                        </div>
-                    @empty
-                        <p class="mt-4 text-sm text-slate-500">No disputes filed for this rental.</p>
-                    @endforelse
-
-                    @if (! $showDisputeForm)
-                        <button type="button" wire:click="$set('showDisputeForm', true)" class="mt-4 inline-flex min-h-10 items-center rounded-lg border border-rose-200 bg-rose-50 px-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 focus:outline-none focus:ring-4 focus:ring-rose-100">
-                            Report an issue
-                        </button>
-                    @else
-                        <form wire:submit="createDispute" class="mt-3 space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
-                            <div>
-                                <x-input-label required for="dispute_reason" value="Reason" />
-                                <select wire:model="dispute_reason" id="dispute_reason" class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                    <option value="">Select a reason</option>
-                                    @foreach (\App\Enums\DisputeReason::cases() as $reason)
-                                        <option value="{{ $reason->value }}">{{ $reason->label() }}</option>
-                                    @endforeach
-                                </select>
-                                <x-input-error :messages="$errors->get('dispute_reason')" class="mt-2" />
-                            </div>
-                            <div>
-                                <x-input-label required for="dispute_description" value="Describe what happened" />
-                                <textarea wire:model="dispute_description" id="dispute_description" rows="3" class="mt-1 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
-                                <x-input-error :messages="$errors->get('dispute_description')" class="mt-2" />
-                            </div>
-                            <div class="flex gap-2">
-                                <x-primary-button class="min-h-11 rounded-xl" wire:loading.attr="disabled">Submit dispute</x-primary-button>
-                                <button type="button" wire:click="$set('showDisputeForm', false)" class="text-sm font-medium text-slate-500 hover:text-slate-700">Cancel</button>
-                            </div>
-                        </form>
-                    @endif
-                </x-rental-panel>
+                @include('livewire.rentals._disputes')
             </div>
         </div>
     </div>
+    @if ($rental->paid_at && $rental->payment)
+        <x-rental-receipt :rental="$rental" :owner="true" />
+    @endif
 </div>

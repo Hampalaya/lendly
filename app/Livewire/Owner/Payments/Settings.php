@@ -39,11 +39,10 @@ class Settings extends Component
         $this->member();
     }
 
-    public function addWallet(): void
+    public function toggleWalletForm(): void
     {
         $this->member();
-        $this->clearForm();
-        $this->showForm = true;
+        $this->showForm = ! $this->showForm;
     }
 
     public function edit(int $id): void

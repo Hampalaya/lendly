@@ -4,7 +4,7 @@
     $available = filled(config('services.google.client_id'))
         && filled(config('services.google.client_secret'))
         && filled(config('services.google.redirect'));
-    $buttonClasses = 'inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-[#747775] bg-white px-5 py-3 text-sm font-medium tracking-[0.01em] text-[#1f1f1f] shadow-sm transition duration-200 hover:bg-slate-50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:hover:bg-white motion-reduce:transition-none';
+    $buttonClasses = 'icon-action inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full px-5 py-3 text-sm font-medium tracking-[0.01em] transition-colors disabled:cursor-not-allowed disabled:opacity-60';
 @endphp
 
 <x-input-error :messages="$errors->get('google')" class="mb-5" role="alert" />

@@ -35,6 +35,10 @@ class Show extends Component
 
         return view('livewire.users.show', [
             'user' => $user,
+            'listings' => $user->listings()->published()->acceptingRequests()
+                ->where(fn ($query) => $query->where('allows_daily_rentals', true)->orWhere('price_per_hour', '>', 0))
+                ->withAvailability()->with(['category', 'images'])
+                ->latest()->orderByDesc('id')->paginate(12, pageName: 'listingsPage'),
             'ownerSummary' => $summary->get(ReviewType::RenterToOwner->value),
             'renterSummary' => $summary->get(ReviewType::OwnerToRenter->value),
             'reviews' => $receivedReviews

@@ -66,13 +66,14 @@ function submitIdentityFor(user) {
 
 async function approveIdentity(submissionId) {
   await a.scrollClick(`[wire\\:click="selectSubmission(${submissionId})"]`);
-  for (const model of ['documentChecked', 'detailsMatch', 'faceReviewed']) {
+  for (const model of ['detailsMatch', 'documentChecked', 'faceReviewed']) {
     const box = await $(`input[type="checkbox"][wire\\:model="${model}"]`);
     await box.waitForExist({ timeout: 15000 });
     if (!(await box.isSelected())) await a.scrollClick(`input[type="checkbox"][wire\\:model="${model}"]`);
+    await a.scrollClick('button=Next');
   }
   await a.type('#identity-review-notes', 'QA: National ID QR checked; details and face match.');
-  await a.submitWireForm("review('approved')");
+  await a.scrollClick('button=Approve ID review');
   await a.waitForText('Identity review saved.');
 }
 
@@ -119,6 +120,7 @@ describe('System test: full rental cycle (Requirements v2 process flow)', functi
   it('ST-04 owner sets up a GCash payment QR (FR-72)', async () => {
     await loginAs(owner.email, PASSWORD, 'owner');
     await browser.url('/owner/payments');
+    await a.scrollClick('button[aria-controls="owner-wallet-form"]');
     await a.setField('#owner-payment-provider', 'gcash');
     await a.type('#owner-payment-account-name', owner.name);
     await a.type('#owner-payment-instructions', 'QA: scan the GCash QR and pay the full amount.');

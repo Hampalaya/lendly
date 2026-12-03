@@ -11,6 +11,9 @@
                 <p class="mt-1 text-sm leading-6 text-slate-500">{{ $subtitle }}</p>
             @endif
         </div>
+        @isset($action)
+            <div class="ml-auto max-w-[44%] shrink-0 text-right">{{ $action }}</div>
+        @endisset
     </div>
     {{ $slot }}
 </section>

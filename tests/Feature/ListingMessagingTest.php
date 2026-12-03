@@ -41,7 +41,7 @@ class ListingMessagingTest extends TestCase
         $listing->images()->create(['path' => 'listings/projector.jpg', 'sort_order' => 0]);
 
         $this->actingAs($renter)->get(route('listings.show', $listing))
-            ->assertOk()->assertSee('Request to rent')->assertSee('aria-label="Message owner"', false);
+            ->assertOk()->assertSee('Request to rent')->assertSeeText('Message owner');
         $this->get(route('listings.message', $listing))->assertOk()
             ->assertSee($owner->name)->assertSee($listing->name)
             ->assertSee('listings/projector.jpg')->assertSee('600.00')->assertSee('View details');

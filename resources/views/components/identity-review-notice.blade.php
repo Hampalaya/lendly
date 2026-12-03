@@ -4,15 +4,18 @@
     $ownerNeedsReview = $owner && ! $owner->hasVerifiedIdentity();
 @endphp
 @if ($viewerNeedsReview || $ownerNeedsReview)
-    <div {{ $attributes->merge(['class' => 'mx-4 my-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900 sm:mx-6']) }} role="status">
-        <p class="font-semibold">Identity verification</p>
+    <div {{ $attributes->class('mx-4 my-4 rounded-xl border border-l-4 border-amber-200 border-l-amber-600 bg-amber-50 p-4 text-sm leading-6 text-amber-950 sm:mx-6') }} role="status">
+        <p class="flex items-center gap-2 font-semibold">
+            <x-icon name="id-card" class="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+            {{ $viewerNeedsReview ? 'Identity verification' : 'Owner identity verification' }}
+        </p>
         @if ($viewerNeedsReview)
             <p>You can browse and save rental drafts. Approval is required to rent or list items.
-                <a href="{{ route('identity.verify') }}" wire:navigate class="font-semibold underline underline-offset-4">Verify your identity</a>
+                <a href="{{ route('identity.verify') }}" wire:navigate class="rounded-sm font-semibold text-blue-800 underline underline-offset-2 hover:text-blue-950">Verify your identity</a>
             </p>
         @endif
         @if ($ownerNeedsReview)
-            <p class="{{ $viewerNeedsReview ? 'mt-1' : '' }}">{{ $ownerMessage }}</p>
+            <p>{{ $ownerMessage }}</p>
         @endif
     </div>
 @endif

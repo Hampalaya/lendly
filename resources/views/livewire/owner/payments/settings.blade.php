@@ -2,10 +2,13 @@
     <x-page-header eyebrow="Owner" title="Payment QR settings" subtitle="Manage the e-wallets renters can use to pay you." />
 
     <div class="w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <div class="rounded-2xl border border-blue-100 bg-blue-50 p-5 text-sm leading-6 text-blue-900">
-            <p class="font-semibold">Your wallet, your payment QR</p>
-            <p class="mt-1">Upload the payment QR from your own wallet app and check the recipient name. Renters pay outside Lendly and submit proof. You must check your wallet and confirm the funds arrived; uploading a QR or proof does not mark a rental paid.</p>
-        </div>
+        <aside class="flex max-w-2xl items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-blue-900">
+            <x-icon name="wallet" class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <div class="text-sm leading-5">
+                <p class="font-semibold">Your wallet, your payment QR</p>
+                <p class="mt-1">Use your wallet app’s QR and check the recipient name. Renters pay in their wallet app and upload proof. Confirm the funds arrived before marking a booking paid.</p>
+            </div>
+        </aside>
 
         @if (session('status'))
             <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-800">{{ session('status') }}</p>
@@ -14,42 +17,32 @@
         <section aria-labelledby="saved-payment-qr-heading" class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="saved-payment-qr-heading" class="text-lg font-bold tracking-tight text-slate-900">Saved Payment QR</h2>
-                <button type="button" wire:click="addWallet" wire:loading.attr="disabled" wire:target="addWallet,edit,save,removeQr,qr_image" aria-expanded="{{ $showForm ? 'true' : 'false' }}" aria-controls="owner-wallet-form" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:opacity-50">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
-                    Add E-Wallet
+                <button type="button" wire:click="{{ $editingId ? 'cancel' : 'toggleWalletForm' }}" wire:loading.attr="disabled" wire:target="toggleWalletForm,cancel,edit,save,removeQr,qr_image" aria-expanded="{{ $showForm ? 'true' : 'false' }}" aria-controls="owner-wallet-form" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:opacity-50">
+                    {{ $editingId ? 'Edit E-Wallet' : 'Add E-Wallet' }}
+                    <x-icon name="chevron-down" class="h-4 w-4 transition-transform {{ $showForm ? 'rotate-180' : '' }}" aria-hidden="true" />
                 </button>
             </div>
 
             @if ($showForm)
-                <section id="owner-wallet-form" aria-labelledby="owner-wallet-form-heading" wire:key="wallet-form-{{ $editingId ?? 'new' }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" x-data x-init="$nextTick(() => $el.querySelector('select').focus())">
-                    <div class="mb-5 flex items-start justify-between gap-3">
-                        <div>
-                            <h3 id="owner-wallet-form-heading" class="font-semibold text-slate-900">E-wallet payment details</h3>
-                            <p class="mt-1 text-sm text-slate-500">{{ $editingId ? 'Update this wallet and its payment QR.' : 'Add another wallet and its payment QR. You can save as many as you need.' }}</p>
-                        </div>
-                        <button type="button" wire:click="cancel" wire:loading.attr="disabled" wire:target="save,qr_image" aria-label="Close e-wallet form" title="Close" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-blue-100">
-                            <x-icon name="x-mark" class="h-5 w-5" aria-hidden="true" />
-                        </button>
-                    </div>
-                    <form wire:submit="save" class="space-y-5">
-                        <div class="grid items-start gap-5 lg:grid-cols-3">
-                            <div class="space-y-4 lg:col-span-2">
-                                <div class="grid gap-4 sm:grid-cols-2">
-                                    <div>
-                                        <x-input-label required for="owner-payment-provider" value="E-wallet" />
-                                        <select id="owner-payment-provider" wire:model="provider" class="mt-2 min-h-11 w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500" aria-invalid="{{ $errors->has('provider') ? 'true' : 'false' }}">
-                                            @foreach ($providers as $value => $label)
-                                                <option value="{{ $value }}">{{ $label }}</option>
-                                            @endforeach
-                                        </select>
-                                        <x-input-error :messages="$errors->get('provider')" class="mt-2" />
-                                    </div>
-                                    <div>
-                                        <x-input-label required for="owner-payment-account-name" value="Wallet account name" />
-                                        <x-text-input id="owner-payment-account-name" wire:model="account_name" type="text" maxlength="120" required autocomplete="name" placeholder="Name shown in your wallet app" class="mt-2 min-h-11 w-full text-sm" aria-describedby="owner-payment-name-help" aria-invalid="{{ $errors->has('account_name') ? 'true' : 'false' }}" />
-                                        <p id="owner-payment-name-help" class="mt-1.5 text-xs leading-5 text-slate-500">Use the recipient name renters should see before paying.</p>
-                                        <x-input-error :messages="$errors->get('account_name')" class="mt-2" />
-                                    </div>
+                <section id="owner-wallet-form" aria-labelledby="owner-wallet-form-heading" wire:key="wallet-form-{{ $editingId ?? 'new' }}" class="max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <h3 id="owner-wallet-form-heading" class="border-b border-slate-100 px-4 py-3 font-semibold text-slate-900 sm:px-5">{{ $editingId ? 'Edit wallet details' : 'New wallet details' }}</h3>
+                    <form wire:submit="save">
+                        <div class="grid gap-5 p-4 sm:p-5 md:grid-cols-2">
+                            <div class="min-w-0 space-y-4">
+                                <div>
+                                    <x-input-label required for="owner-payment-provider" value="E-wallet" />
+                                    <select id="owner-payment-provider" wire:model="provider" class="mt-2 min-h-11 w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500" aria-invalid="{{ $errors->has('provider') ? 'true' : 'false' }}">
+                                        @foreach ($providers as $value => $label)
+                                            <option value="{{ $value }}">{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <x-input-error :messages="$errors->get('provider')" class="mt-2" />
+                                </div>
+                                <div>
+                                    <x-input-label required for="owner-payment-account-name" value="Wallet account name" />
+                                    <x-text-input id="owner-payment-account-name" wire:model="account_name" type="text" maxlength="120" required autocomplete="name" placeholder="Name shown in your wallet app" class="mt-2 min-h-11 w-full text-sm" aria-describedby="owner-payment-name-help" aria-invalid="{{ $errors->has('account_name') ? 'true' : 'false' }}" />
+                                    <p id="owner-payment-name-help" class="mt-1.5 text-xs leading-5 text-slate-500">Use the recipient name renters should see before paying.</p>
+                                    <x-input-error :messages="$errors->get('account_name')" class="mt-2" />
                                 </div>
                                 <div>
                                     <x-input-label for="owner-payment-instructions" value="Additional instructions (optional)" />
@@ -58,13 +51,13 @@
                                     <x-input-error :messages="$errors->get('instructions')" class="mt-2" />
                                 </div>
                             </div>
-                            <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
+                            <div class="min-w-0 self-start rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
                                 <x-input-label :required="! $editingWallet?->qr_path" for="owner-payment-qr" value="Your payment QR image" />
-                                <div class="mt-3 flex items-center gap-3">
+                                <div class="my-4 flex flex-col items-center gap-3 text-center">
                                     @if ($qr_image && ! $errors->has('qr_image') && in_array($qr_image->getMimeType(), ['image/png', 'image/jpeg'], true))
-                                        <img src="{{ $qr_image->temporaryUrl() }}" alt="Selected payment QR preview" class="h-20 w-20 shrink-0 rounded-lg border border-slate-200 bg-white p-1 object-contain" />
+                                        <img src="{{ $qr_image->temporaryUrl() }}" alt="Selected payment QR preview" class="h-28 w-28 shrink-0 rounded-lg border border-slate-200 bg-white p-1 object-contain" />
                                     @elseif ($editingWallet?->qr_path)
-                                        <img src="{{ route('owner.payments.qr', ['wallet' => $editingWallet->id]) }}" alt="Current {{ $editingWallet->providerLabel() }} payment QR" class="h-20 w-20 shrink-0 rounded-lg border border-slate-200 bg-white p-1 object-contain" />
+                                        <img src="{{ route('owner.payments.qr', ['wallet' => $editingWallet->id]) }}" alt="Current {{ $editingWallet->providerLabel() }} payment QR" class="h-28 w-28 shrink-0 rounded-lg border border-slate-200 bg-white p-1 object-contain" />
                                     @else
                                         <span class="grid h-16 w-16 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-400"><x-icon name="camera" class="h-7 w-7" aria-hidden="true" /></span>
                                     @endif
@@ -75,16 +68,16 @@
                                 <x-input-error :messages="$errors->get('qr_image')" class="mt-2" />
                             </div>
                         </div>
-                        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
+                        <div class="space-y-4 border-t border-slate-100 bg-slate-50 px-4 py-4 sm:px-5">
                             <div>
                                 <label class="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
                                     <input wire:model="enabled" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" aria-describedby="owner-payment-enabled-help" />
-                                    Use this wallet for new booking payment instructions
+                                    Show this wallet on new bookings
                                 </label>
                                 <p id="owner-payment-enabled-help" class="mt-1.5 text-xs leading-5 text-slate-500">Existing bookings keep their original recipient and QR after you edit or remove a wallet.</p>
                                 <x-input-error :messages="$errors->get('enabled')" class="mt-2" />
                             </div>
-                            <div class="ml-auto flex items-center gap-2">
+                            <div class="flex items-center justify-end gap-2">
                                 <button type="button" wire:click="cancel" wire:loading.attr="disabled" wire:target="save,qr_image" class="min-h-11 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-blue-100">Cancel</button>
                                 <x-primary-button class="min-h-11" wire:loading.attr="disabled" wire:target="save,removeQr,qr_image">{{ $editingId ? 'Save changes' : 'Save E-Wallet' }}</x-primary-button>
                             </div>
@@ -108,22 +101,24 @@
                                     <div class="mx-auto grid h-44 w-full max-w-48 place-content-center rounded-lg border border-dashed border-slate-200 bg-slate-50 p-3 text-center text-xs text-slate-500">Edit this wallet to upload a payment QR.</div>
                                 @endif
                             </div>
-                            <div class="flex justify-end gap-2 border-t border-slate-100 px-4 py-2">
-                                <button type="button" wire:click="edit({{ $wallet->id }})" wire:loading.attr="disabled" wire:target="edit,addWallet,save,removeQr,qr_image" aria-label="Edit {{ $wallet->providerLabel() }} wallet for {{ $wallet->account_name }}" title="Edit e-wallet" class="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:opacity-50">
+                            <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 px-4 py-2">
+                                <button type="button" wire:click="edit({{ $wallet->id }})" wire:loading.attr="disabled" wire:target="edit,toggleWalletForm,cancel,save,removeQr,qr_image" aria-label="Edit {{ $wallet->providerLabel() }} wallet for {{ $wallet->account_name }}" title="Edit e-wallet" class="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold transition-colors disabled:opacity-50">
                                     <x-icon name="pencil" class="h-4 w-4" aria-hidden="true" />
+                                    Edit
                                 </button>
-                                <button type="button" wire:click="removeQr({{ $wallet->id }})" wire:confirm="Remove this e-wallet and its saved QR? Existing bookings keep their original payment instructions." wire:loading.attr="disabled" wire:target="edit,addWallet,save,removeQr,qr_image" aria-label="Remove {{ $wallet->providerLabel() }} wallet for {{ $wallet->account_name }}" title="Remove e-wallet" class="grid h-10 w-10 place-items-center rounded-lg border border-red-200 text-red-600 transition hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-100 disabled:opacity-50">
+                                <button type="button" wire:click="removeQr({{ $wallet->id }})" wire:confirm="Remove this e-wallet and its saved QR? Existing bookings keep their original payment instructions." wire:loading.attr="disabled" wire:target="edit,toggleWalletForm,cancel,save,removeQr,qr_image" aria-label="Remove {{ $wallet->providerLabel() }} wallet for {{ $wallet->account_name }}" title="Remove e-wallet" class="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold transition-colors disabled:opacity-50">
                                     <x-icon name="trash" class="h-4 w-4" aria-hidden="true" />
+                                    Remove
                                 </button>
                             </div>
                         </article>
                     @endforeach
                 </div>
-            @else
+            @elseif (! $showForm)
                 <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
                     <x-icon name="camera" class="mx-auto h-9 w-9 text-slate-400" aria-hidden="true" />
                     <p class="mt-3 text-sm font-semibold text-slate-700">No e-wallets saved yet</p>
-                    <p class="mt-1 text-sm text-slate-500">Click Add E-Wallet to save your first payment QR.</p>
+                    <p class="mt-1 text-sm text-slate-500">Add an e-wallet to share your payment QR with renters.</p>
                 </div>
             @endif
         </section>

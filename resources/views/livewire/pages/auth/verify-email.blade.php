@@ -89,8 +89,8 @@ new #[Layout('layouts.guest')] class extends Component
             {{ __('Resend Verification Email') }}
         </x-primary-button>
 
-        <button wire:click="logout" type="button" class="underline text-sm text-slate-600 hover:text-slate-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+        <x-secondary-button wire:click="logout" type="button" wire:loading.attr="disabled" wire:target="logout">
             {{ __('Log Out') }}
-        </button>
+        </x-secondary-button>
     </div>
 </div>

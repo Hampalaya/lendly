@@ -1,8 +1,12 @@
 @props(['rental', 'owner' => false, 'reviewer' => false])
 
 <section class="my-5 space-y-3 rounded-xl border border-slate-200 bg-white p-5" aria-label="Booking progress">
-    <p class="text-sm font-semibold text-slate-800">{{ $rental->periodLabel() }}</p>
-    <p class="text-sm text-slate-600">{{ $rental->rental_unit === 'hour' ? $rental->rental_hours.' hours' : $rental->rental_days.' days' }} · Preparation: {{ ucfirst(str_replace('_', ' ', $rental->fulfillment_stage ?? 'reserved')) }}</p>
+    @if ($slot->isNotEmpty())
+        {{ $slot }}
+    @else
+        <p class="text-sm font-semibold text-slate-800">{{ $rental->periodLabel() }}</p>
+        <p class="text-sm text-slate-600">{{ $rental->rental_unit === 'hour' ? $rental->rental_hours.' hours' : $rental->rental_days.' days' }} · Preparation: {{ ucfirst(str_replace('_', ' ', $rental->fulfillment_stage ?? 'reserved')) }}</p>
+    @endif
     @if ($rental->isPaymentPending() && $rental->payment_due_at)
         <p class="text-sm text-amber-800">Pay or submit proof by {{ $rental->payment_due_at->copy()->setTimezone('Asia/Manila')->format('M d, Y g:i A') }} (Philippine time). Unpaid reservations expire without a fee. Pending proof keeps the reservation during review.</p>
     @endif

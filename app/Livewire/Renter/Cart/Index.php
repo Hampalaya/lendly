@@ -88,6 +88,16 @@ class Index extends Component
         $this->resetErrorBag();
     }
 
+    public function removeSelected(): void
+    {
+        RentalCart::removeSelected($this->member(), $this->selected);
+        $this->edits = array_diff_key($this->edits, array_flip($this->selected));
+        $this->selected = [];
+        $this->accept_terms = false;
+        $this->resetErrorBag();
+        session()->flash('status', 'Selected items removed from your cart.');
+    }
+
     public function checkout(): void
     {
         $member = $this->member();

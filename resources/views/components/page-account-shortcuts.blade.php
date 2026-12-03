@@ -11,3 +11,5 @@
         @endif
     </a>
 @endif
+
+<livewire:layout.account-menu />
