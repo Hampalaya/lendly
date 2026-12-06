@@ -2,6 +2,24 @@
 
 Updated 7 November 2026. By default, demo seeders run only when `APP_ENV` is `local` or `testing`. A command-scoped override is available for an intentional deployed demo (see below). They add synthetic accounts, listings and examples; they do not import another installation's database or uploaded photos.
 
+## Hosted workflow walkthrough
+
+Use this workflow when presenting from the Railway deployment and the team already has member accounts there.
+
+1. Commit and push the sidebar, seed command, and bundled files to the branch connected to the Lendly app service. Wait for that revision to deploy.
+2. Open the deployed **Lendly app service** over [Railway SSH](https://docs.railway.com/cli/ssh) and go to `/app`.
+3. Choose two or three existing team-controlled member accounts on that installation. Each must already have verified email and identity. You can read a member ID from their public profile URL, such as `/users/12`.
+
+```sh
+cd /app
+php artisan help marketplace:seed-samples
+php artisan marketplace:seed-samples --member=12 --member=27 --member=31
+```
+
+Replace the example IDs with the selected hosted IDs. The command adds the walkthrough records to the database configured for the deployed service. The first run creates up to 16 listings, and the same selection can be rerun without duplicate listings. Product photos ship with the release. The payment and condition attachments use the app's [configured upload storage](railway-uploads.md).
+
+After seeding, sign in to the hosted URL with the selected members. With three members, the account with the highest ID gets the sample cart and can also show agreement, paid, and returned examples. Switch between the selected renter and owner accounts for their requests, messages, and rentals. Use an existing admin login to show listing moderation and the open dispute.
+
 ## Explicit hosted demonstration dataset
 
 The ordinary seeders remain disabled in production unless the separate process-scoped override below is used. For the requested 100-member, 250-listing public demo, prefer this dedicated command with random credentials and bundled placeholder images. Deploy it and run its preview inside the Lendly application container:

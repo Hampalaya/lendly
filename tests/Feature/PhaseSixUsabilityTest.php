@@ -90,6 +90,20 @@ class PhaseSixUsabilityTest extends TestCase
             ->assertDontSee('>Browse<', false)->assertDontSee('>Map<', false);
     }
 
+    public function test_member_sidebars_start_with_dashboard_and_group_the_main_features(): void
+    {
+        $member = User::factory()->create();
+        $this->withSession(['active_interface' => 'renter']);
+        Volt::actingAs($member)->test('layout.sidebar')
+            ->assertSeeInOrder([route('renter.dashboard'), route('listings.index'), route('map'), route('renter.cart.index'),
+                route('renter.rental-requests.index'), route('renter.rentals.index'), route('messages.index')], false);
+
+        $this->withSession(['active_interface' => 'owner']);
+        Volt::actingAs($member)->test('layout.sidebar')
+            ->assertSeeInOrder([route('owner.dashboard'), route('owner.listings.index'), route('owner.rental-requests.index'),
+                route('owner.rentals.index'), route('owner.payments.settings'), route('messages.index')], false);
+    }
+
     public function test_listing_search_keeps_the_owner_scope_even_when_a_category_matches(): void
     {
         $owner = User::factory()->create();

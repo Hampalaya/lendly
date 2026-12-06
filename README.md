@@ -7,6 +7,20 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Lendly marketplace walkthrough data
+
+Run the following against the migrated database for the installation where you will present. Use IDs for existing members who have verified email and identity. Pass a third member to include a waitlisted renter. See the [Railway walkthrough steps](docs/demo-seeding.md#hosted-workflow-walkthrough) for the hosted app.
+
+~~~sh
+php artisan marketplace:seed-samples --member=12 --member=27 --member=31
+~~~
+
+The command adds 16 listings to the selected members. The published items link to inquiries, cart items, requests, agreements, and rentals across the workflow. Two additional listings cover the pending approval and rejected states. Paid examples include simulated receipts and deposits. Historical examples include returns, condition checks, reviews, a cancellation, and an open damage dispute.
+
+The same member IDs can be passed again without duplicating listings. The command writes new marketplace records for the selected accounts and uses the current platform fees. All payment examples are fictional, including the receipt and the payment instructions shown for the booking awaiting payment.
+
+The product photos are bundled with the app. See the [Wikimedia Commons photo credits](public/images/marketplace-samples/credits.html) for authors and licenses.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

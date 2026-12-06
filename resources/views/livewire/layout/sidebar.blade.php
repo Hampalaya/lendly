@@ -60,6 +60,12 @@ new class extends Component
         @endif
 
         <nav aria-label="Workspace navigation" class="flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 py-4">
+            @auth
+            <x-sidebar-link :href="route(auth()->user()->dashboardRouteName())" :active="request()->routeIs('*.dashboard') || request()->routeIs('dashboard')" icon="home" wire:navigate>
+                {{ __('Dashboard') }}
+            </x-sidebar-link>
+            @endauth
+
             @if (! auth()->check() || (! auth()->user()->isAdmin() && auth()->user()->activeInterface() === 'renter'))
             <x-sidebar-link :href="route('listings.index')" :active="request()->routeIs('listings.*') && ! request()->routeIs('listings.message', 'listings.contact')" icon="search" wire:navigate>
                 {{ __('Browse') }}
@@ -70,19 +76,6 @@ new class extends Component
             @endif
 
             @auth
-            <x-sidebar-link :href="route(auth()->user()->dashboardRouteName())" :active="request()->routeIs('*.dashboard') || request()->routeIs('dashboard')" icon="home" wire:navigate>
-                {{ __('Dashboard') }}
-            </x-sidebar-link>
-
-            @if (auth()->user()->isRenter() || auth()->user()->isOwner())
-            <x-sidebar-link :href="route('messages.index')" :active="request()->routeIs('messages.*', 'listings.message', 'listings.contact', 'listing-conversations.show', 'rental-requests.chat')" icon="chat" wire:navigate>
-                {{ __('Messages') }}
-                @if (auth()->user()->unreadMessagesCount() > 0)
-                <x-slot:badge>{{ auth()->user()->unreadMessagesCount() > 9 ? '9+' : auth()->user()->unreadMessagesCount() }}</x-slot:badge>
-                @endif
-            </x-sidebar-link>
-            @endif
-
             @if (auth()->user()->activeInterface() === 'renter')
             <p class="flex items-center gap-1.5 px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-400" :class="collapsed && 'lg:hidden'">
                 Renting
@@ -114,6 +107,18 @@ new class extends Component
             <x-sidebar-link :href="route('owner.payments.settings')" :active="request()->routeIs('owner.payments.*')" icon="calculator" wire:navigate>
                 {{ __('Payment QR') }}
             </x-sidebar-link>
+            @endif
+
+            @if (auth()->user()->isRenter() || auth()->user()->isOwner())
+            <div class="mt-4 border-t border-white/10 pt-3">
+                @php($unreadMessages = auth()->user()->unreadMessagesCount())
+                <x-sidebar-link :href="route('messages.index')" :active="request()->routeIs('messages.*', 'listings.message', 'listings.contact', 'listing-conversations.show', 'rental-requests.chat')" icon="chat" wire:navigate>
+                    {{ __('Messages') }}
+                    @if ($unreadMessages > 0)
+                    <x-slot:badge>{{ $unreadMessages > 9 ? '9+' : $unreadMessages }}</x-slot:badge>
+                    @endif
+                </x-sidebar-link>
+            </div>
             @endif
 
             @if (auth()->user()->isAdmin())

@@ -52,6 +52,9 @@
                             @endforeach
                         </div>
                     @endif
+                    @if ($listing->images->contains(fn ($image) => $image->isMarketplaceSample()))
+                        <a href="{{ asset('images/marketplace-samples/credits.html') }}" class="block px-4 py-2 text-xs text-slate-600 underline">Photo credits</a>
+                    @endif
                 </section>
 
                 <x-listing-detail-panel title="About this item" icon="archive" class="listing-detail-about">

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ListingImage extends Model
 {
+    public const MARKETPLACE_SAMPLE_DIRECTORY = 'marketplace-samples';
+
     protected $fillable = [
         'listing_id',
         'path',
@@ -24,6 +26,15 @@ class ListingImage extends Model
             return asset('images/hosted-demo-placeholder.svg');
         }
 
+        if ($this->isMarketplaceSample()) {
+            return asset('images/'.$this->path);
+        }
+
         return asset('storage/'.$this->path);
+    }
+
+    public function isMarketplaceSample(): bool
+    {
+        return str_starts_with($this->path, self::MARKETPLACE_SAMPLE_DIRECTORY.'/');
     }
 }
