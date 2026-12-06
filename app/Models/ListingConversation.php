@@ -8,7 +8,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ListingConversation extends Model
 {
-    protected $fillable = ['listing_id', 'owner_id', 'renter_id'];
+    protected $fillable = ['listing_id', 'owner_id', 'renter_id', 'conversation_names'];
+
+    protected function casts(): array
+    {
+        return ['conversation_names' => 'array'];
+    }
 
     public function listing(): BelongsTo
     {

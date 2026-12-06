@@ -89,7 +89,7 @@ class Browse extends Component
 
         return view('livewire.listings.browse', [
             'listings' => $listings->paginate(12),
-            'categories' => Category::whereNull('parent_id')->orderBy('name')->get(),
+            'categories' => Category::marketplaceRoots()->orderBy('name')->get(),
             'conditions' => ListingCondition::cases(),
             'brands' => Listing::published()->whereNotNull('brand')->distinct()->orderBy('brand')->pluck('brand'),
         ]);

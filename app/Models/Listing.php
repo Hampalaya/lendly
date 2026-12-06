@@ -44,6 +44,7 @@ class Listing extends Model
     ];
 
     protected $fillable = [
+        'hosted_sample_number',
         'owner_id',
         'category_id',
         'subcategory_id',

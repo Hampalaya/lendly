@@ -55,13 +55,13 @@
                             @if ($thread['otherParty']->avatarUrl())
                                 <img src="{{ $thread['otherParty']->avatarUrl() }}" alt="" class="h-full w-full object-cover" />
                             @else
-                                {{ Str::of($thread['otherParty']->name)->substr(0, 1)->upper() }}
+                                {{ Str::of($thread['displayName'])->substr(0, 1)->upper() }}
                             @endif
                         </span>
 
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-2">
-                                <p class="truncate text-sm font-semibold text-slate-900">{{ $thread['otherParty']->name }}</p>
+                                <p class="truncate text-sm font-semibold text-slate-900">{{ $thread['displayName'] }}</p>
                                 @if ($thread['lastMessage'])
                                     <span class="shrink-0 text-[10px] text-slate-400">{{ $thread['lastMessage']->created_at->diffForHumans(null, true, true) }}</span>
                                 @endif

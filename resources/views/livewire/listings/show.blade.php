@@ -29,19 +29,19 @@
         <div class="listing-detail-grid">
             <div class="listing-detail-primary">
                 @php $photoUrls = $listing->images->map(fn ($image) => $image->url())->values(); @endphp
-                <section class="listing-detail-card listing-detail-gallery overflow-hidden" x-data="{ photos: @js($photoUrls), selectedPhoto: 0 }" aria-labelledby="item-photos-title">
+                <section class="listing-detail-card listing-detail-gallery overflow-hidden" x-data="{ photos: @js($photoUrls), selectedPhoto: 0, photoFailed: @js($photoUrls->isEmpty()) }" aria-labelledby="item-photos-title">
                     <h2 id="item-photos-title" class="sr-only">Item photos</h2>
                     <div class="listing-detail-photo relative aspect-[4/3] bg-slate-100">
                         <x-category-badge :category="$listing->category" class="absolute left-3 top-3 shadow-sm" />
                         @if ($photoUrls->isNotEmpty())
-                            <img src="{{ $photoUrls->first() }}" :src="photos[selectedPhoto]" alt="{{ $listing->name }} — photo 1" :alt="@js($listing->name) + ' — photo ' + (selectedPhoto + 1)" class="h-full w-full object-contain" />
-                            <span class="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-sm" aria-live="polite"><span x-text="selectedPhoto + 1">1</span> / {{ $photoUrls->count() }}</span>
-                        @else
-                            <div class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
-                                <x-icon :name="$listing->category->style()['icon']" class="h-12 w-12 text-slate-400" aria-hidden="true" />
-                                <p class="text-sm font-semibold text-slate-600">No photos added yet</p>
-                            </div>
+                            <img src="{{ $photoUrls->first() }}" :src="photos[selectedPhoto]" alt="{{ $listing->name }} — photo 1" :alt="@js($listing->name) + ' — photo ' + (selectedPhoto + 1)" class="h-full w-full object-contain"
+                                 x-show="!photoFailed" x-on:error="photoFailed = true" x-on:load="photoFailed = false" x-init="if ($el.complete && !$el.naturalWidth) photoFailed = true" />
+                            <span class="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-sm" x-show="!photoFailed" aria-live="polite"><span x-text="selectedPhoto + 1">1</span> / {{ $photoUrls->count() }}</span>
                         @endif
+                        <div class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center" x-show="photoFailed" @if ($photoUrls->isNotEmpty()) x-cloak @endif>
+                            <x-icon :name="$listing->category->style()['icon']" class="h-12 w-12 text-slate-400" aria-hidden="true" />
+                            <p class="text-sm font-semibold text-slate-600">{{ $photoUrls->isEmpty() ? 'No photos added yet' : 'Photo unavailable' }}</p>
+                        </div>
                     </div>
                     @if ($photoUrls->count() > 1)
                         <div class="flex flex-wrap gap-2 border-t border-slate-100 p-4" aria-label="Choose an item photo">

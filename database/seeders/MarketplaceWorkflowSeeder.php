@@ -33,6 +33,7 @@ use App\Services\RentalAgreement;
 use App\Services\RentalCart;
 use App\Services\RentalPeriod;
 use App\Services\RentalRequestSubmission;
+use App\Support\ConversationNames;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
@@ -194,6 +195,7 @@ class MarketplaceWorkflowSeeder
         ];
         $conversation = ListingConversation::create([
             'listing_id' => $listing->id, 'owner_id' => $owner->id, 'renter_id' => $renter->id,
+            'conversation_names' => ConversationNames::sample($owner->id, $renter->id),
         ]);
         $this->messages($conversation->messages(), $renter, $owner, $product['messages'], $createdAt->subHours(2), $scenario === 'inquiry');
         if ($scenario === 'inquiry') {
@@ -267,6 +269,7 @@ class MarketplaceWorkflowSeeder
             'renter_terms_accepted_at' => $accepted ? $createdAt->addMinutes(10)->utc() : null,
             'owner_terms_accepted_at' => $accepted ? $createdAt->addMinutes(20)->utc() : null,
             'rejection_reason' => $scenario === 'rejected' ? 'I cannot meet for pickup or return on the requested dates.' : null,
+            'conversation_names' => ConversationNames::sample($listing->owner_id, $renter->id),
         ]));
         $request->setRelation('listing', $listing);
         if ($accepted || $status === RentalRequestStatus::AwaitingAgreement) {
@@ -485,9 +488,9 @@ class MarketplaceWorkflowSeeder
         $review->save();
     }
 
-    private function bookingMessages(RentalRequest $request, User $owner, User $renter, string $scenario, ?Rental $rental): void
+    public static function bookingConversation(string $scenario): array
     {
-        [$fromRenter, $fromOwner] = match ($scenario) {
+        return match ($scenario) {
             'requested' => ['I sent the request for the Tanay trip. Can I collect the tent in the morning?', 'I’ll check my schedule this evening and confirm here.'],
             'rejected' => ['I submitted the dates for the projector. Could I collect on the first morning?', 'Sorry, I’m away on those dates and can’t arrange the exchange. Please try another weekend.'],
             'agreement' => ['We’ll only need the microphone for the afternoon rehearsal.', 'I’ve sent the agreement for those hours. Please check the pickup and return times.'],
@@ -500,7 +503,13 @@ class MarketplaceWorkflowSeeder
             'completed' => ['I got the deposit back. Thanks for the tip about recentering the gimbal.', 'Glad the walk-through turned out well. I saw your confirmation on the booking.'],
             'dispute' => ['I saw the latch scuff before the first clean. Could we compare the handover notes?', 'Yes, I added the inspection notes to the case so we can ask for a review.'],
             'cancelled' => ['Our installer moved the job. I sent a cancellation request for the drill.', 'I approved it before pickup. The booking page now shows the cancellation and refund record.'],
+            default => [],
         };
+    }
+
+    private function bookingMessages(RentalRequest $request, User $owner, User $renter, string $scenario, ?Rental $rental): void
+    {
+        [$fromRenter, $fromOwner] = self::bookingConversation($scenario);
         $followUp = match ($scenario) {
             'requested' => 'Salamat. Morning is easier for me, but I can adjust if needed.',
             'paid' => 'Sounds good. I’ll bring a microSD card so we can test one clip at the entrance.',

@@ -16,6 +16,7 @@ use App\Models\Rental;
 use App\Models\RentalRequest;
 use App\Models\RentalWaitlistEntry;
 use App\Models\User;
+use App\Services\HostedMarketplaceCleanup;
 use App\Services\RentalAgreement;
 use App\Services\RentalLifecycle;
 use App\Services\RentalPayments;
@@ -104,9 +105,20 @@ class MarketplaceWorkflowSeederTest extends TestCase
         $waitlist = RentalWaitlistEntry::sole();
         $this->assertNotContains($waitlist->user_id, [$waitlist->listing->owner_id, $waitlist->listing->rentals()->sole()->renter_id]);
         $inquiry = ListingConversation::whereRelation('listing', 'name', 'Canon EOS 80D DSLR Camera')->sole();
+        $requestThread = RentalRequest::whereRelation('listing', 'name', 'Quechua Arpenaz 2 XL Camping Tent')->sole();
+        $inquiry->update(['conversation_names' => null]);
+        $requestThread->update(['conversation_names' => null]);
+        app(HostedMarketplaceCleanup::class)->run();
+        $inquiry->refresh();
+        $requestThread->refresh();
+        $this->assertSame('Miguel Santos', $inquiry->conversation_names[$inquiry->owner_id]);
+        $this->assertSame('Gabriel Santos', $requestThread->conversation_names[$requestThread->listing->owner_id]);
         $this->actingAs($inquiry->renter)->withSession(['active_interface' => 'renter'])
             ->get(route('listings.show', $inquiry->listing))->assertOk()->assertSee('Photo credits');
-        $this->get(route('listing-conversations.show', $inquiry))->assertOk()->assertSee('graduation portraits', false);
+        $this->get(route('listing-conversations.show', $inquiry))->assertOk()
+            ->assertSee('graduation portraits', false)->assertSee('Miguel Santos');
+        $this->actingAs($requestThread->renter)->get(route('rental-requests.chat', $requestThread))
+            ->assertOk()->assertSee('Gabriel Santos');
 
         $returned = Rental::where('status', RentalStatus::Returned)->sole();
         $photo = $returned->beforeConditionRecord->photos()->sole();

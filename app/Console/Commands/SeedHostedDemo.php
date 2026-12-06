@@ -20,7 +20,7 @@ class SeedHostedDemo extends Command
 
     public function handle(): int
     {
-        $this->info('Hosted demo: 100 synthetic members and up to 250 labelled listings.');
+        $this->info('Hosted demo: 100 synthetic members and up to 250 product listings with bundled photos.');
         $this->line('New members have synthetic verification for demonstration and random passwords. No admins, bookings or payments are created.');
         $this->line('Existing accounts, listings, passwords and transactions are preserved.');
         $this->line('Environment: '.app()->environment());
@@ -47,7 +47,8 @@ class SeedHostedDemo extends Command
         // Encrypted identity references cannot be compared in a SQL predicate.
         $members = User::withTrashed()->where('email', 'like', 'hosted.demo%@tala.test')->get()
             ->filter(fn (User $user) => $user->identity_reference === HostedMarketplaceSeeder::REFERENCE);
-        $count = Listing::withTrashed()->whereIn('owner_id', $members->modelKeys())->where('name', 'like', 'Demo Item %')->count();
+        $count = Listing::withTrashed()->whereIn('owner_id', $members->modelKeys())
+            ->where(fn ($query) => $query->whereNotNull('hosted_sample_number')->orWhere('name', 'like', 'Demo Item %'))->count();
         $this->info('Hosted demo records: '.$members->count().' members, '.$count.' listings (including existing/soft-deleted fixtures).');
         $this->line('Inactive or edited existing demo members are not reactivated; their missing listings may be skipped.');
         if ($credentials) {

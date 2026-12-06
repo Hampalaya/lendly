@@ -3,8 +3,12 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
+use App\Models\Category;
 use App\Models\Listing;
 use App\Models\User;
+use App\Services\HostedProductCatalog;
+use App\Support\ConversationNames;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -17,10 +21,7 @@ class HostedMarketplaceSeeder extends BulkDemoSeeder
 
     public static function memberName(int $number): string
     {
-        $first = ['Miguel', 'Sofia', 'Gabriel', 'Isabella', 'Joshua', 'Andrea', 'Paolo', 'Camille', 'Rafael', 'Bianca'];
-        $last = ['Santos', 'Reyes', 'Cruz', 'Garcia', 'Mendoza', 'Ramos', 'Torres', 'Flores', 'Villanueva', 'Castillo'];
-
-        return $first[($number - 1) % 10].' '.$last[intdiv($number - 1, 10) % 10];
+        return ConversationNames::filipinoName($number);
     }
 
     private bool $confirmed = false;
@@ -28,6 +29,8 @@ class HostedMarketplaceSeeder extends BulkDemoSeeder
     private int $credentialLimit = 0;
 
     private array $newCredentials = [];
+
+    private ?HostedProductCatalog $catalog = null;
 
     public function seedConfirmed(int $credentialLimit = 0): array
     {
@@ -77,7 +80,38 @@ class HostedMarketplaceSeeder extends BulkDemoSeeder
 
     protected function attachDemoImage(Listing $listing): void
     {
-        // This asset ships with the app; no writable/ephemeral upload disk is needed.
-        $listing->images()->create(['path' => self::IMAGE, 'sort_order' => 0]);
+        $catalog = $this->catalog();
+        $product = $catalog->product($listing->subcategory->slug, $listing->hosted_sample_number);
+        $listing->images()->create(['path' => $catalog->photo($product), 'sort_order' => 0]);
+    }
+
+    protected function listingCategories(): Collection
+    {
+        return Category::whereNotNull('parent_id')->whereIn('slug', $this->catalog()->categorySlugs())
+            ->orderBy('id')->get();
+    }
+
+    protected function hasListing(User $owner, int $number): bool
+    {
+        return Listing::withTrashed()->where('hosted_sample_number', $number)->exists()
+            || parent::hasListing($owner, $number);
+    }
+
+    protected function productDetails(Category $category, int $number): array
+    {
+        $catalog = $this->catalog();
+        $product = $catalog->product($category->slug, $number);
+
+        return $catalog->listingDetails($product) + [
+            'hosted_sample_number' => $number,
+            'price_per_day' => $product['daily'],
+            'price_per_week' => $product['daily'] * 6,
+            'security_deposit' => $product['deposit'],
+        ];
+    }
+
+    private function catalog(): HostedProductCatalog
+    {
+        return $this->catalog ??= app(HostedProductCatalog::class);
     }
 }

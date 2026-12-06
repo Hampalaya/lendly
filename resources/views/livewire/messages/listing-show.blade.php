@@ -5,7 +5,7 @@
         <x-icon name="chevron-down" class="h-3.5 w-3.5 rotate-90" /> Back to messages
     </a>
 
-    <h2 class="mt-3 text-xl font-semibold text-slate-900">Chat with {{ $otherParty->name }}</h2>
+    <h2 class="mt-3 text-xl font-semibold text-slate-900">Chat with {{ $otherPartyName }}</h2>
     <p class="mt-1 text-sm text-slate-500">About: {{ $conversation->listing->name }}</p>
 
     <div class="mt-6 flex h-96 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-sm">

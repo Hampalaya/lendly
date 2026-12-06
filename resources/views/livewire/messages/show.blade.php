@@ -16,15 +16,15 @@
                 @if ($otherParty->avatarUrl())
                     <img src="{{ $otherParty->avatarUrl() }}" alt="" class="h-full w-full object-cover" />
                 @else
-                    {{ Str::of($otherParty->name)->substr(0, 1)->upper() }}
+                    {{ Str::of($otherPartyName)->substr(0, 1)->upper() }}
                 @endif
             </span>
             <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-semibold text-slate-900">{{ $otherParty->name }}</p>
+                <p class="truncate text-sm font-semibold text-slate-900">{{ $otherPartyName }}</p>
                 <p class="mt-0.5 truncate text-xs text-slate-500">{{ $listing->name }}</p>
             </div>
             @if (! $otherParty->trashed())
-                <a href="{{ route('users.show', $otherParty) }}" wire:navigate aria-label="View {{ $otherParty->name }}’s profile" title="View profile" class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-blue-600 transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500"><x-icon name="user-circle" class="h-6 w-6" aria-hidden="true" /></a>
+                <a href="{{ route('users.show', $otherParty) }}" wire:navigate aria-label="View {{ $otherPartyName }}’s profile" title="View profile" class="grid h-10 w-10 shrink-0 place-items-center rounded-full text-blue-600 transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500"><x-icon name="user-circle" class="h-6 w-6" aria-hidden="true" /></a>
             @endif
         </header>
 
@@ -41,7 +41,7 @@
                             @if ($otherParty->avatarUrl())
                                 <img src="{{ $otherParty->avatarUrl() }}" alt="" class="h-full w-full object-cover" />
                             @else
-                                {{ Str::of($otherParty->name)->substr(0, 1)->upper() }}
+                                {{ Str::of($otherPartyName)->substr(0, 1)->upper() }}
                             @endif
                         </span>
                     @endif

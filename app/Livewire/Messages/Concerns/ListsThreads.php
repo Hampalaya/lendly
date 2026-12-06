@@ -4,6 +4,7 @@ namespace App\Livewire\Messages\Concerns;
 
 use App\Models\ListingConversation;
 use App\Models\RentalRequest;
+use App\Support\ConversationNames;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
@@ -52,12 +53,15 @@ trait ListsThreads
             ->with(['listing.owner', 'renter', 'messages' => fn ($q) => $q->reorder('id', 'desc')->limit(1)])
             ->get()
             ->map(function (RentalRequest $rentalRequest) {
+                $otherParty = $rentalRequest->otherPartyFor(auth()->user());
+
                 return [
                     'rentalRequest' => $rentalRequest,
                     'id' => $rentalRequest->id,
                     'url' => route('rental-requests.chat', $rentalRequest),
                     'listing' => $rentalRequest->listing,
-                    'otherParty' => $rentalRequest->otherPartyFor(auth()->user()),
+                    'otherParty' => $otherParty,
+                    'displayName' => ConversationNames::display($otherParty, $rentalRequest->conversation_names),
                     'lastMessage' => $rentalRequest->messages->first(),
                     'unreadCount' => $rentalRequest->messages()
                         ->where('receiver_id', auth()->id())
@@ -80,18 +84,23 @@ trait ListsThreads
             ->with(['listing', 'owner', 'renter', 'messages' => fn ($query) => $query->reorder('id', 'desc')->limit(1)])
             ->withCount(['messages as unread_count' => fn ($query) => $query->where('receiver_id', auth()->id())->whereNull('read_at')])
             ->get()
-            ->map(fn (ListingConversation $conversation) => [
-                'listingConversation' => $conversation,
-                'id' => 'listing-'.$conversation->id,
-                'url' => route('listing-conversations.show', $conversation),
-                'listing' => $conversation->listing,
-                'otherParty' => $conversation->otherPartyFor(auth()->user()),
-                'lastMessage' => $conversation->messages->first(),
-                'unreadCount' => $conversation->unread_count,
-            ]);
+            ->map(function (ListingConversation $conversation) {
+                $otherParty = $conversation->otherPartyFor(auth()->user());
+
+                return [
+                    'listingConversation' => $conversation,
+                    'id' => 'listing-'.$conversation->id,
+                    'url' => route('listing-conversations.show', $conversation),
+                    'listing' => $conversation->listing,
+                    'otherParty' => $otherParty,
+                    'displayName' => ConversationNames::display($otherParty, $conversation->conversation_names),
+                    'lastMessage' => $conversation->messages->first(),
+                    'unreadCount' => $conversation->unread_count,
+                ];
+            });
 
         return $rentalThreads->concat($listingThreads)
-            ->when(trim($this->search) !== '', fn ($threads) => $threads->filter(fn ($thread) => Str::contains($thread['otherParty']->name.' '.$thread['listing']->name, trim($this->search), ignoreCase: true)))
+            ->when(trim($this->search) !== '', fn ($threads) => $threads->filter(fn ($thread) => Str::contains($thread['displayName'].' '.$thread['listing']->name, trim($this->search), ignoreCase: true)))
             ->filter(fn ($thread) => match ($this->threadFilter) {
                 'unread' => $thread['unreadCount'] > 0,
                 'rentals' => isset($thread['rentalRequest']),

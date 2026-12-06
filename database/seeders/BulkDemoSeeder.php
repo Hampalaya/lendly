@@ -6,6 +6,8 @@ use App\Enums\ListingCondition;
 use App\Enums\ListingStatus;
 use App\Models\Category;
 use App\Models\Listing;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 
 class BulkDemoSeeder extends DemoSeeder
 {
@@ -20,7 +22,7 @@ class BulkDemoSeeder extends DemoSeeder
             $members->push($this->demoUser(['email' => "demo{$i}@tala.test", 'name' => "Demo Member {$i}"], identityVerified: true));
         }
 
-        $categories = Category::whereNotNull('parent_id')->orderBy('id')->get();
+        $categories = $this->listingCategories();
         $conditions = ListingCondition::cases();
         $locations = [
             ['Batangas City', 13.7565, 121.0583],
@@ -36,19 +38,16 @@ class BulkDemoSeeder extends DemoSeeder
         for ($i = 1; $i <= $target; $i++) {
             $category = $categories[($i - 1) % $categories->count()];
             $owner = $members[($i - 1) % $members->count()];
-            if (! $owner->hasVerifiedIdentity() || Listing::withTrashed()->where('owner_id', $owner->id)->where('name', 'like', "Demo Item {$i} - %")->exists()) {
+            if (! $owner->hasVerifiedIdentity() || $this->hasListing($owner, $i)) {
                 continue;
             }
             $price = 150 + (($i * 73) % 1800);
             [$location, $latitude, $longitude] = $locations[($i - 1) % count($locations)];
 
-            $listing = Listing::create([
+            $listing = Listing::create($this->productDetails($category, $i) + [
                 'owner_id' => $owner->id,
                 'category_id' => $category->parent_id,
                 'subcategory_id' => $category->id,
-                'name' => "Demo Item {$i} - {$category->name}",
-                'brand' => ['Tala', 'Lendly', 'DemoTech', 'Batangas Rentals'][$i % 4],
-                'description' => "Demo listing {$i} for testing search, browsing, listing details, and rental workflows.",
                 'condition' => $conditions[($i - 1) % count($conditions)],
                 'estimated_original_price' => $price * 20,
                 'price_per_day' => $price,
@@ -68,5 +67,25 @@ class BulkDemoSeeder extends DemoSeeder
             ]);
             $this->attachDemoImage($listing);
         }
+    }
+
+    protected function listingCategories(): Collection
+    {
+        return Category::whereNotNull('parent_id')->orderBy('id')->get();
+    }
+
+    protected function hasListing(User $owner, int $number): bool
+    {
+        return Listing::withTrashed()->where('owner_id', $owner->id)
+            ->where('name', 'like', "Demo Item {$number} - %")->exists();
+    }
+
+    protected function productDetails(Category $category, int $number): array
+    {
+        return [
+            'name' => "Demo Item {$number} - {$category->name}",
+            'brand' => ['Tala', 'Lendly', 'DemoTech', 'Batangas Rentals'][$number % 4],
+            'description' => "Demo listing {$number} for testing search, browsing, listing details, and rental workflows.",
+        ];
     }
 }

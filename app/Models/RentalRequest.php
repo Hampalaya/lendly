@@ -36,6 +36,7 @@ class RentalRequest extends Model
         'renter_terms_accepted_at',
         'owner_terms_accepted_at',
         'agreement_terms',
+        'conversation_names',
         'cancelled_at',
         'cancellation_reason',
         'cancellation_fee',
@@ -57,6 +58,7 @@ class RentalRequest extends Model
             'renter_terms_accepted_at' => 'datetime',
             'owner_terms_accepted_at' => 'datetime',
             'agreement_terms' => 'array',
+            'conversation_names' => 'array',
             'cancelled_at' => 'datetime',
             'cancellation_fee' => 'decimal:2',
         ];

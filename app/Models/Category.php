@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,8 @@ use Illuminate\Support\Str;
 
 class Category extends Model
 {
+    public const QA_GARDEN_SLUG = 'qa-garden-tools';
+
     protected $fillable = [
         'parent_id',
         'name',
@@ -37,6 +40,13 @@ class Category extends Model
     public function listings(): HasMany
     {
         return $this->hasMany(Listing::class, 'category_id');
+    }
+
+    public function scopeMarketplaceRoots(Builder $query): Builder
+    {
+        return $query->whereNull('parent_id')->where(fn (Builder $query) => $query
+            ->where('slug', '!=', self::QA_GARDEN_SLUG)
+            ->orWhereHas('listings', fn (Builder $listings) => $listings->published()));
     }
 
     public function isTopLevel(): bool

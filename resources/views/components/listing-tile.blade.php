@@ -2,12 +2,15 @@
 
 @php($availability = $listing->availabilityStatus())
 <a href="{{ route('listings.show', $listing) }}" wire:navigate wire:key="listing-{{ $listing->id }}" class="listing-tile group">
-    <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
-        @if ($photo = $listing->images->first())
-            <img src="{{ $photo->url() }}" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
-        @else
-            <span class="grid h-full place-items-center text-slate-400"><x-icon :name="$listing->category->style()['icon']" class="h-12 w-12" /></span>
+    @php($photo = $listing->images->first())
+    <div class="relative aspect-[4/3] overflow-hidden bg-slate-100" x-data="{ photoFailed: @js(! $photo) }">
+        @if ($photo)
+            <img src="{{ $photo->url() }}" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                 x-show="!photoFailed" x-on:error="photoFailed = true" x-init="if ($el.complete && !$el.naturalWidth) photoFailed = true">
         @endif
+        <span class="grid h-full place-items-center text-slate-400" x-show="photoFailed" @if ($photo) x-cloak @endif>
+            <x-icon :name="$listing->category->style()['icon']" class="h-12 w-12" />
+        </span>
         <x-category-badge :category="$listing->category" class="absolute left-3 top-3 shadow-sm" />
     </div>
     <div class="p-4">

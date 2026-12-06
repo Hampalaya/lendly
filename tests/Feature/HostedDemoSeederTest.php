@@ -2,11 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ListingStatus;
+use App\Models\Category;
 use App\Models\Listing;
+use App\Models\ListingConversation;
 use App\Models\ListingImage;
 use App\Models\User;
+use App\Services\HostedMarketplaceCleanup;
 use App\Services\ListingPublication;
 use Database\Seeders\BulkDemoSeeder;
+use Database\Seeders\CategorySeeder;
 use Database\Seeders\HostedMarketplaceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +50,12 @@ class HostedDemoSeederTest extends TestCase
         $password = $owner->password;
         $listing = Listing::firstOrFail();
         ListingPublication::validate($listing);
-        $this->assertSame(asset('images/hosted-demo-placeholder.svg'), $listing->images->first()->url());
+        $this->assertSame('Power Tools', $listing->subcategory->name);
+        $this->assertSame('Makita DHP453 Cordless Hammer Drill', $listing->name);
+        foreach (ListingImage::all() as $photo) {
+            $this->assertTrue($photo->isMarketplaceSample());
+            $this->assertFileExists(public_path('images/'.$photo->path));
+        }
         $listing->update(['price_per_day' => 777, 'status' => 'inactive']);
         $this->artisan('demo:seed-hosted', ['--apply' => true, '--confirm-production' => true])->assertSuccessful();
         $this->assertDatabaseCount('users', 100);
@@ -119,5 +129,57 @@ class HostedDemoSeederTest extends TestCase
         $this->artisan('demo:name-hosted', ['--apply' => true])->expectsOutputToContain('Renamed 0')->assertSuccessful();
         $this->assertSame('My chosen name', $member->fresh()->name);
         $this->assertCount(100, collect(range(1, 100))->map(fn ($n) => HostedMarketplaceSeeder::memberName($n))->unique());
+    }
+
+    public function test_cleanup_replaces_hosted_placeholders_and_archives_only_verified_qa_fixtures(): void
+    {
+        $this->seed(CategorySeeder::class);
+        $host = User::factory()->identityVerified()->create(['email' => 'hosted.demo3@tala.test', 'name' => 'Hosted Demo Member 3']);
+        $host->forceFill(['identity_reference' => HostedMarketplaceSeeder::REFERENCE])->save();
+        $regular = User::factory()->identityVerified()->create(['name' => 'Juan Dela Cruz']);
+        $subcategory = Category::where('slug', 'ladders')->firstOrFail();
+        $legacy = Listing::create([
+            'owner_id' => $host->id, 'category_id' => $subcategory->parent_id,
+            'subcategory_id' => $subcategory->id, 'name' => 'Demo Item 3 - Ladders',
+            'description' => 'Demo listing 3 for testing search, browsing, listing details, and rental workflows.',
+            'condition' => 'good', 'price_per_day' => 777, 'security_deposit' => 500, 'location' => 'Lipa City',
+            'status' => ListingStatus::Published,
+        ]);
+        $legacyPhoto = $legacy->images()->create(['path' => HostedMarketplaceSeeder::IMAGE, 'sort_order' => 0]);
+        $ownerPhoto = $legacy->images()->create(['path' => 'listings/owner-upload.jpg', 'sort_order' => 1]);
+
+        $category = Category::create(['slug' => Category::QA_GARDEN_SLUG, 'name' => 'QA Garden Tools']);
+        $qa = Listing::create([
+            'owner_id' => $host->id, 'category_id' => $category->id,
+            'name' => 'QAZAOR Mountain Bike', 'description' => 'QA item QAZAOR Mountain Bike.',
+            'condition' => 'good', 'price_per_day' => 600, 'location' => 'Binangonan', 'status' => ListingStatus::Published,
+        ]);
+        $conversation = ListingConversation::create(['listing_id' => $qa->id, 'owner_id' => $host->id, 'renter_id' => $regular->id]);
+        $message = $conversation->messages()->create([
+            'sender_id' => $regular->id, 'receiver_id' => $host->id, 'body' => 'Is the bike available tomorrow?',
+        ]);
+        $other = Listing::create([
+            'owner_id' => $regular->id, 'category_id' => $subcategory->parent_id,
+            'name' => 'QA Series Step Ladder', 'description' => 'Our own aluminum ladder with wide steps.',
+            'condition' => 'good', 'price_per_day' => 240, 'location' => 'Pasig', 'status' => ListingStatus::Published,
+        ]);
+
+        $migration = require database_path('migrations/2026_12_06_000002_clean_existing_hosted_marketplace_fixtures.php');
+        $migration->up();
+        app(HostedMarketplaceCleanup::class)->run();
+
+        $this->assertSame('Aluminum Folding Step Ladder', $legacy->fresh()->name);
+        $this->assertSame('777.00', $legacy->fresh()->price_per_day);
+        $this->assertSame('marketplace-samples/aluminum-folding-ladder.webp', $legacyPhoto->fresh()->path);
+        $this->assertSame('listings/owner-upload.jpg', $ownerPhoto->fresh()->path);
+        $this->assertSame(ListingStatus::Inactive, $qa->fresh()->status);
+        $this->assertSame(ListingStatus::Published, $other->fresh()->status);
+        $this->assertArrayHasKey($host->id, $conversation->fresh()->conversation_names);
+        $this->assertSame($qa->id, $conversation->fresh()->listing_id);
+        $this->assertSame('Is the bike available tomorrow?', $message->fresh()->body);
+        $this->assertFalse(Category::marketplaceRoots()->whereKey($category->id)->exists());
+        $this->assertSame('Gabriel Santos', $host->fresh()->name);
+        $this->assertSame('Juan Dela Cruz', $regular->fresh()->name);
+        $this->assertTrue($host->fresh()->hasVerifiedIdentity());
     }
 }

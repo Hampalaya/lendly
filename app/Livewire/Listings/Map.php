@@ -99,7 +99,7 @@ class Map extends Component
         $this->markers = $this->computeMarkers();
 
         return view('livewire.listings.map', [
-            'categories' => Category::whereNull('parent_id')->orderBy('name')->get(),
+            'categories' => Category::marketplaceRoots()->orderBy('name')->get(),
         ]);
     }
 }

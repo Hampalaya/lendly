@@ -7,6 +7,7 @@ use App\Livewire\Messages\Concerns\ListsThreads;
 use App\Models\Message;
 use App\Models\RentalRequest;
 use App\Notifications\TalaNotification;
+use App\Support\ConversationNames;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -51,7 +52,7 @@ class Show extends Component
         $otherParty->notify(new TalaNotification(
             NotificationType::NewMessage->value,
             'New message',
-            auth()->user()->name.' sent you a message about "'.$this->rentalRequest->listing->name.'".',
+            ConversationNames::display(auth()->user(), $this->rentalRequest->conversation_names).' sent you a message about "'.$this->rentalRequest->listing->name.'".',
             route('rental-requests.chat', $this->rentalRequest),
         ));
 
@@ -67,12 +68,14 @@ class Show extends Component
         $this->rentalRequest->messages()->where('receiver_id', auth()->id())
             ->whereNull('read_at')->update(['read_at' => now()]);
         $this->rentalRequest->load(['listing.images', 'listing.owner', 'renter', 'messages.sender']);
+        $otherParty = $this->rentalRequest->otherPartyFor(auth()->user());
 
         return view('livewire.messages.show', [
             'listing' => $this->rentalRequest->listing,
             'messages' => $this->rentalRequest->messages,
             'activeId' => $this->rentalRequest->id,
-            'otherParty' => $this->rentalRequest->otherPartyFor(auth()->user()),
+            'otherParty' => $otherParty,
+            'otherPartyName' => ConversationNames::display($otherParty, $this->rentalRequest->conversation_names),
             'threads' => $this->threadsForCurrentUser(),
         ]);
     }

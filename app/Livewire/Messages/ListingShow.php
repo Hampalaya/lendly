@@ -8,6 +8,7 @@ use App\Models\ListingConversation;
 use App\Models\Message;
 use App\Models\User;
 use App\Notifications\TalaNotification;
+use App\Support\ConversationNames;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -80,7 +81,7 @@ class ListingShow extends Component
         $otherParty->notify(new TalaNotification(
             NotificationType::NewMessage->value,
             'New message',
-            auth()->user()->name.' sent you a message about "'.$this->conversation->listing->name.'".',
+            ConversationNames::display(auth()->user(), $this->conversation->conversation_names).' sent you a message about "'.$this->conversation->listing->name.'".',
             route('messages.listing', $this->conversation),
         ));
 
@@ -95,6 +96,7 @@ class ListingShow extends Component
 
         return view('livewire.messages.listing-show', [
             'otherParty' => $otherParty,
+            'otherPartyName' => ConversationNames::display($otherParty, $this->conversation->conversation_names),
             'canSend' => ! $otherParty->trashed() && ! $otherParty->isSuspended() && ! $otherParty->isAdmin(),
         ]);
     }

@@ -20,9 +20,11 @@ Replace the example IDs with the selected hosted IDs. The command adds the walkt
 
 After seeding, sign in to the hosted URL with the selected members. With three members, the account with the highest ID gets the sample cart and can also show agreement, paid, and returned examples. Switch between the selected renter and owner accounts for their requests, messages, and rentals. Use an existing admin login to show listing moderation and the open dispute.
 
+The hosted cleanup migrations replace numbered products and placeholder photos in place, archive recognized QA listings from Browse and Map, and apply Filipino display names to recognized sample conversations. Linked rentals and messages are retained. If startup migrations are disabled, run `php artisan migrate --force` in the deployed app service.
+
 ## Explicit hosted demonstration dataset
 
-The ordinary seeders remain disabled in production unless the separate process-scoped override below is used. For the requested 100-member, 250-listing public demo, prefer this dedicated command with random credentials and bundled placeholder images. Deploy it and run its preview inside the Lendly application container:
+The ordinary seeders remain disabled in production unless the separate process-scoped override below is used. For the 100-member, 250-listing hosted catalog, use this dedicated command with random credentials and bundled product photos. Deploy it and run its preview inside the Lendly application container:
 
 ```sh
 php artisan demo:seed-hosted
@@ -38,7 +40,7 @@ This separate command creates up to 100 synthetic members (`hosted.demo1@tala.te
 
 The preview does not write records. Applying requires both flags, wraps all database writes in a transaction, and preserves matching existing records. An existing target email without this fixture's reference aborts the operation and rolls back the changes. Existing inactive or edited members are not reactivated to fill missing listings. The normal `db:seed --class=HostedMarketplaceSeeder` invocation is refused; only the explicit command enables this dataset.
 
-Hosted placeholder images are bundled with the app at `public/images/hosted-demo-placeholder.svg`. They are served independently of an ephemeral upload directory and remain available after redeployment. Regular user-upload URLs retain their existing behavior. No migrations or changes to `APP_ENV` are needed for the hosted command. Run it inside the deployed application container so it uses that installation's database; a local test run does not seed Railway.
+Hosted product photos are bundled in `public/images/marketplace-samples` and remain available after redeployment. Run the command inside the deployed app service so it uses that installation's database.
 
 ## Normal local setup
 
