@@ -3,6 +3,7 @@
 namespace App\Livewire\Messages;
 
 use App\Enums\NotificationType;
+use App\Livewire\Messages\Concerns\ListsThreads;
 use App\Models\Listing;
 use App\Models\ListingConversation;
 use App\Models\Message;
@@ -17,6 +18,8 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class ListingShow extends Component
 {
+    use ListsThreads;
+
     #[Locked]
     public ListingConversation $conversation;
 
@@ -41,9 +44,6 @@ class ListingShow extends Component
         abort_unless($conversation?->exists, 404);
         $this->conversation = $conversation;
         $this->authorizeConversation();
-        $this->conversation->load(['listing', 'owner', 'renter', 'messages.sender']);
-        $this->conversation->messages()->where('receiver_id', $user->id)
-            ->whereNull('read_at')->update(['read_at' => now()]);
     }
 
     private function member(): User
@@ -81,23 +81,28 @@ class ListingShow extends Component
         $otherParty->notify(new TalaNotification(
             NotificationType::NewMessage->value,
             'New message',
-            ConversationNames::display(auth()->user(), $this->conversation->conversation_names).' sent you a message about "'.$this->conversation->listing->name.'".',
+            ConversationNames::display(auth()->user()).' sent you a message about "'.$this->conversation->listing->name.'".',
             route('messages.listing', $this->conversation),
         ));
 
         $this->reset('body');
-        $this->conversation->load('messages.sender');
+        $this->dispatch('message-sent');
     }
 
     public function render(): View
     {
+        $this->conversation->refresh();
         $this->authorizeConversation();
+        $this->conversation->load(['listing.images', 'owner', 'renter']);
         $otherParty = $this->conversation->otherPartyFor(auth()->user());
 
-        return view('livewire.messages.listing-show', [
+        return view('livewire.messages.show', [
+            'listing' => $this->conversation->listing,
+            'messages' => $this->messagesWith($otherParty),
+            'activeId' => 'listing-'.$this->conversation->id,
             'otherParty' => $otherParty,
-            'otherPartyName' => ConversationNames::display($otherParty, $this->conversation->conversation_names),
-            'canSend' => ! $otherParty->trashed() && ! $otherParty->isSuspended() && ! $otherParty->isAdmin(),
+            'otherPartyName' => ConversationNames::display($otherParty),
+            'threads' => $this->threadsForCurrentUser(),
         ]);
     }
 }

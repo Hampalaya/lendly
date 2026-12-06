@@ -1,8 +1,8 @@
-@props(['threads', 'activeId' => null, 'search' => '', 'threadFilter' => 'all', 'threadSort' => 'latest'])
+@props(['threads', 'activeContactId' => null, 'search' => '', 'threadFilter' => 'all', 'threadSort' => 'latest'])
 
 <div class="messages-workspace flex min-h-0 flex-1 bg-white">
     <div class="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-        <aside aria-label="Conversation list" class="min-h-0 w-full shrink-0 flex-col border-r border-slate-200 md:w-80 xl:w-[22rem] {{ $activeId ? 'hidden md:flex' : 'flex' }}">
+        <aside aria-label="Conversation list" class="min-h-0 w-full shrink-0 flex-col border-r border-slate-200 md:w-80 xl:w-[22rem] {{ $activeContactId ? 'hidden md:flex' : 'flex' }}">
             <div class="shrink-0 space-y-4 px-5 pb-3 pt-5">
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="text-xl font-bold tracking-tight text-slate-900">Chats</h2>
@@ -47,9 +47,9 @@
                     <a
                         href="{{ $thread['url'] }}"
                         wire:navigate
-                        wire:key="thread-{{ $thread['id'] }}"
-                        aria-current="{{ $activeId === $thread['id'] ? 'page' : 'false' }}"
-                        class="flex items-center gap-3 rounded-xl px-3 py-3 transition focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 {{ $activeId === $thread['id'] ? 'bg-blue-50' : 'hover:bg-slate-50' }}"
+                        wire:key="contact-{{ $thread['otherParty']->id }}"
+                        aria-current="{{ $activeContactId === $thread['otherParty']->id ? 'page' : 'false' }}"
+                        class="flex items-center gap-3 rounded-xl px-3 py-3 transition focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 {{ $activeContactId === $thread['otherParty']->id ? 'bg-blue-50' : 'hover:bg-slate-50' }}"
                     >
                         <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 text-base font-semibold text-blue-700">
                             @if ($thread['otherParty']->avatarUrl())
@@ -95,7 +95,7 @@
             </div>
         </aside>
 
-        <section aria-label="Conversation" class="min-h-0 min-w-0 flex-1 flex-col {{ $activeId ? 'flex' : 'hidden md:flex' }}">
+        <section aria-label="Conversation" class="min-h-0 min-w-0 flex-1 flex-col {{ $activeContactId ? 'flex' : 'hidden md:flex' }}">
             {{ $slot }}
         </section>
     </div>

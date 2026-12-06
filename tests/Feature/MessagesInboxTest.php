@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\ListingStatus;
 use App\Livewire\Messages\Index as MessagesIndex;
 use App\Livewire\Messages\ListingChat;
+use App\Livewire\Messages\ListingShow;
 use App\Livewire\Messages\Show as MessagesShow;
 use App\Models\Category;
 use App\Models\Listing;
@@ -99,6 +100,63 @@ class MessagesInboxTest extends TestCase
         $this->assertCount(0, $component->viewData('threads'));
     }
 
+    public function test_inbox_groups_inquiries_and_bookings_by_member_and_opens_the_combined_history(): void
+    {
+        $owner = User::factory()->create();
+        $alice = User::factory()->create(['name' => 'Alice Santos']);
+        $anotherAlice = User::factory()->create(['name' => 'Alice Santos']);
+        $drill = $this->listingFor($owner);
+        $drill->update(['name' => 'Power Drill']);
+        $camera = $this->listingFor($owner);
+        $camera->update(['name' => 'Cinema Camera']);
+        $request = $this->requestFor($owner, $alice, $drill);
+        $inquiry = ListingConversation::create([
+            'listing_id' => $camera->id,
+            'renter_id' => $alice->id,
+            'owner_id' => $owner->id,
+            'conversation_names' => [$alice->id => 'Old demo alias'],
+        ]);
+        $otherRequest = $this->requestFor($owner, $anotherAlice, $drill);
+        $bookingMessage = $request->messages()->create([
+            'sender_id' => $alice->id, 'receiver_id' => $owner->id, 'body' => 'Drill pickup time',
+        ]);
+        $inquiryMessage = $inquiry->messages()->create([
+            'sender_id' => $alice->id, 'receiver_id' => $owner->id, 'body' => 'Camera availability',
+        ]);
+        $otherMessage = $otherRequest->messages()->create([
+            'sender_id' => $anotherAlice->id, 'receiver_id' => $owner->id, 'body' => 'Different account history',
+        ]);
+
+        $inbox = Livewire::actingAs($owner)->test(MessagesIndex::class);
+        $threads = $inbox->viewData('threads');
+        $this->assertCount(2, $threads);
+        $thread = $threads->first(fn ($thread) => $thread['otherParty']->is($alice));
+        $this->assertSame('Alice Santos', $thread['displayName']);
+        $this->assertSame('Camera availability', $thread['lastMessage']->body);
+        $this->assertSame(2, $thread['unreadCount']);
+        $inbox->set('search', 'Power Drill')->assertSee('Drill pickup time')->assertDontSee('Camera availability');
+        $inbox->set('search', '')->set('threadFilter', 'rentals')
+            ->assertSee('Drill pickup time')->assertDontSee('Camera availability');
+
+        $conversation = Livewire::actingAs($owner)->test(ListingShow::class, ['conversation' => $inquiry])
+            ->assertSeeInOrder(['Drill pickup time', 'Camera availability'])
+            ->assertDontSee('Old demo alias');
+        $this->assertSame(
+            ['Drill pickup time', 'Camera availability'],
+            $conversation->viewData('messages')->pluck('body')->all(),
+        );
+
+        $this->assertNotNull($bookingMessage->fresh()->read_at);
+        $this->assertNotNull($inquiryMessage->fresh()->read_at);
+        $this->assertNull($otherMessage->fresh()->read_at);
+
+        Livewire::actingAs($owner)->test(MessagesShow::class, ['rentalRequest' => $request])
+            ->set('body', 'Pickup at ten.')->call('send')->assertHasNoErrors();
+        $this->assertDatabaseHas('messages', [
+            'rental_request_id' => $request->id, 'receiver_id' => $alice->id, 'body' => 'Pickup at ten.',
+        ]);
+    }
+
     public function test_search_filters_both_chat_types_by_person_or_item_without_replacing_the_active_chat(): void
     {
         $owner = User::factory()->create();
@@ -162,6 +220,8 @@ class MessagesInboxTest extends TestCase
         $this->assertSame([$ownerRequest->id], $threads->pluck('rentalRequest.id')->all());
         $this->assertSame(1, $member->unreadMessagesCount());
         Livewire::actingAs($member)->test(MessagesShow::class, ['rentalRequest' => $renterRequest])->assertForbidden();
+        Livewire::actingAs($member)->test(MessagesShow::class, ['rentalRequest' => $ownerRequest])
+            ->assertDontSee('Message for request '.$renterRequest->id);
 
         $this->withSession(['active_interface' => 'renter']);
         $threads = Livewire::actingAs($member)->test(MessagesIndex::class)->viewData('threads');

@@ -153,8 +153,10 @@ class ListingMessagingTest extends TestCase
         Livewire::actingAs($other)->test(ListingChat::class, ['listing' => $ownerListing])
             ->set('body', 'Question as renter')->call('send');
         $ownerConversation = ListingConversation::firstOrFail();
+        $this->withSession(['active_interface' => 'renter']);
         Livewire::actingAs($member)->test(ListingChat::class, ['listing' => $renterListing]);
         $renterConversation = ListingConversation::latest('id')->firstOrFail();
+        $this->withSession(['active_interface' => 'owner']);
         Livewire::actingAs($other)->test(ListingChat::class, ['conversation' => $renterConversation])
             ->set('body', 'Reply as owner')->call('send');
 

@@ -61,7 +61,7 @@ class ListingChat extends Component
         $otherParty->notify(new TalaNotification(
             NotificationType::NewMessage->value,
             'New message',
-            ConversationNames::display(auth()->user(), $this->conversation->conversation_names).' sent you a message about "'.$this->conversation->listing->name.'".',
+            ConversationNames::display(auth()->user()).' sent you a message about "'.$this->conversation->listing->name.'".',
             route('listing-conversations.show', $this->conversation),
         ));
 
@@ -73,17 +73,15 @@ class ListingChat extends Component
     {
         $this->conversation->refresh();
         $this->authorize('converse', $this->conversation);
-        $this->conversation->messages()->where('receiver_id', auth()->id())
-            ->whereNull('read_at')->update(['read_at' => now()]);
-        $this->conversation->load(['listing.images', 'owner', 'renter', 'messages']);
+        $this->conversation->load(['listing.images', 'owner', 'renter']);
         $otherParty = $this->conversation->otherPartyFor(auth()->user());
 
         return view('livewire.messages.show', [
             'listing' => $this->conversation->listing,
-            'messages' => $this->conversation->messages,
+            'messages' => $this->messagesWith($otherParty),
             'activeId' => 'listing-'.$this->conversation->id,
             'otherParty' => $otherParty,
-            'otherPartyName' => ConversationNames::display($otherParty, $this->conversation->conversation_names),
+            'otherPartyName' => ConversationNames::display($otherParty),
             'threads' => $this->threadsForCurrentUser(),
         ]);
     }

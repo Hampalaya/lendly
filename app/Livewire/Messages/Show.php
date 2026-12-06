@@ -25,12 +25,7 @@ class Show extends Component
     {
         $this->authorize('converse', $rentalRequest);
 
-        $this->rentalRequest = $rentalRequest->load(['listing.owner', 'renter', 'messages.sender']);
-
-        $this->rentalRequest->messages()
-            ->where('receiver_id', auth()->id())
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
+        $this->rentalRequest = $rentalRequest;
     }
 
     public function send(): void
@@ -52,12 +47,11 @@ class Show extends Component
         $otherParty->notify(new TalaNotification(
             NotificationType::NewMessage->value,
             'New message',
-            ConversationNames::display(auth()->user(), $this->rentalRequest->conversation_names).' sent you a message about "'.$this->rentalRequest->listing->name.'".',
+            ConversationNames::display(auth()->user()).' sent you a message about "'.$this->rentalRequest->listing->name.'".',
             route('rental-requests.chat', $this->rentalRequest),
         ));
 
         $this->reset('body');
-        $this->rentalRequest->refresh()->load('messages.sender');
         $this->dispatch('message-sent');
     }
 
@@ -65,17 +59,15 @@ class Show extends Component
     {
         $this->rentalRequest->refresh();
         $this->authorize('converse', $this->rentalRequest);
-        $this->rentalRequest->messages()->where('receiver_id', auth()->id())
-            ->whereNull('read_at')->update(['read_at' => now()]);
-        $this->rentalRequest->load(['listing.images', 'listing.owner', 'renter', 'messages.sender']);
+        $this->rentalRequest->load(['listing.images', 'listing.owner', 'renter']);
         $otherParty = $this->rentalRequest->otherPartyFor(auth()->user());
 
         return view('livewire.messages.show', [
             'listing' => $this->rentalRequest->listing,
-            'messages' => $this->rentalRequest->messages,
+            'messages' => $this->messagesWith($otherParty),
             'activeId' => $this->rentalRequest->id,
             'otherParty' => $otherParty,
-            'otherPartyName' => ConversationNames::display($otherParty, $this->rentalRequest->conversation_names),
+            'otherPartyName' => ConversationNames::display($otherParty),
             'threads' => $this->threadsForCurrentUser(),
         ]);
     }

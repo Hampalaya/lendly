@@ -211,7 +211,7 @@ class ListingInquiryTest extends TestCase
         $this->assertDatabaseCount('messages', 0);
     }
 
-    public function test_inbox_contains_inquiries_and_request_chats_with_latest_previews_and_correct_links(): void
+    public function test_inbox_uses_the_latest_inquiry_in_a_contact_with_both_chat_types(): void
     {
         $owner = User::factory()->create();
         $renter = User::factory()->create();
@@ -233,15 +233,17 @@ class ListingInquiryTest extends TestCase
         ]);
 
         $component = Livewire::actingAs($renter)->test(MessagesIndex::class)
-            ->assertSee('Request chat preview')->assertSee('Latest inquiry')->assertDontSee('Private stranger inquiry');
+            ->assertSee('Latest inquiry')->assertDontSee('Request chat preview')->assertDontSee('Private stranger inquiry');
         $threads = $component->viewData('threads');
-        $this->assertCount(2, $threads);
+        $this->assertCount(1, $threads);
         $inquiry = $threads->firstWhere(fn ($thread) => ($thread['listingConversation'] ?? null)?->id === $conversation->id);
         $this->assertSame('Latest inquiry', $inquiry['lastMessage']->body);
         $this->assertSame(1, $inquiry['unreadCount']);
         $this->actingAs($renter)->get(route('messages.index'))->assertOk()
             ->assertSee(route('listing-conversations.show', $conversation), false)
-            ->assertSee(route('rental-requests.chat', $request), false);
+            ->assertDontSee(route('rental-requests.chat', $request), false);
+        $this->get(route('listing-conversations.show', $conversation))->assertOk()
+            ->assertSee('Request chat preview')->assertSee(route('rental-requests.chat', $request), false);
     }
 
     public function test_existing_inquiry_history_remains_accessible_after_listing_removal(): void

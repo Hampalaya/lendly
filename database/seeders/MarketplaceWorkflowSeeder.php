@@ -33,7 +33,6 @@ use App\Services\RentalAgreement;
 use App\Services\RentalCart;
 use App\Services\RentalPeriod;
 use App\Services\RentalRequestSubmission;
-use App\Support\ConversationNames;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
@@ -195,7 +194,6 @@ class MarketplaceWorkflowSeeder
         ];
         $conversation = ListingConversation::create([
             'listing_id' => $listing->id, 'owner_id' => $owner->id, 'renter_id' => $renter->id,
-            'conversation_names' => ConversationNames::sample($owner->id, $renter->id),
         ]);
         $this->messages($conversation->messages(), $renter, $owner, $product['messages'], $createdAt->subHours(2), $scenario === 'inquiry');
         if ($scenario === 'inquiry') {
@@ -269,7 +267,6 @@ class MarketplaceWorkflowSeeder
             'renter_terms_accepted_at' => $accepted ? $createdAt->addMinutes(10)->utc() : null,
             'owner_terms_accepted_at' => $accepted ? $createdAt->addMinutes(20)->utc() : null,
             'rejection_reason' => $scenario === 'rejected' ? 'I cannot meet for pickup or return on the requested dates.' : null,
-            'conversation_names' => ConversationNames::sample($listing->owner_id, $renter->id),
         ]));
         $request->setRelation('listing', $listing);
         if ($accepted || $status === RentalRequestStatus::AwaitingAgreement) {

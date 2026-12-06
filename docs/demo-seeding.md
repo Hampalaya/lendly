@@ -20,7 +20,7 @@ Replace the example IDs with the selected hosted IDs. The command adds the walkt
 
 After seeding, sign in to the hosted URL with the selected members. With three members, the account with the highest ID gets the sample cart and can also show agreement, paid, and returned examples. Switch between the selected renter and owner accounts for their requests, messages, and rentals. Use an existing admin login to show listing moderation and the open dispute.
 
-The hosted cleanup migrations replace numbered products and placeholder photos in place, archive recognized QA listings from Browse and Map, and apply Filipino display names to recognized sample conversations. Linked rentals and messages are retained. If startup migrations are disabled, run `php artisan migrate --force` in the deployed app service.
+The hosted cleanup migrations replace numbered products and placeholder photos in place and archive recognized QA listings from Browse and Map. Linked rentals and messages are retained. The inbox shows one conversation per participant in the selected interface, using the participant's account name. If startup migrations are disabled, run `php artisan migrate --force` in the deployed app service.
 
 ## Explicit hosted demonstration dataset
 

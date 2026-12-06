@@ -285,15 +285,22 @@ class PhaseSixUsabilityTest extends TestCase
     {
         $member = User::factory()->create();
         $owner = User::factory()->create();
+        $otherOwner = User::factory()->create();
         $listing = $this->listing($owner);
+        $otherRequest = $this->request($this->listing($otherOwner), $member);
+        $otherRequest->messages()->create([
+            'sender_id' => $otherOwner->id, 'receiver_id' => $member->id, 'body' => 'Earlier rental chat', 'read_at' => now(),
+        ])->forceFill(['created_at' => now()->subHours(2)])->save();
         $request = $this->request($listing, $member);
-        $request->messages()->create(['sender_id' => $owner->id, 'receiver_id' => $member->id, 'body' => 'Rental chat', 'created_at' => now()->subHour()]);
+        $request->messages()->create([
+            'sender_id' => $owner->id, 'receiver_id' => $member->id, 'body' => 'Rental chat',
+        ])->forceFill(['created_at' => now()->subHour()])->save();
         $conversation = ListingConversation::create(['listing_id' => $listing->id, 'owner_id' => $owner->id, 'renter_id' => $member->id]);
         $conversation->messages()->create(['sender_id' => $owner->id, 'receiver_id' => $member->id, 'body' => 'Item inquiry', 'read_at' => now()]);
         $this->withSession(['active_interface' => 'renter']);
         Livewire::actingAs($member)->test(\App\Livewire\Messages\Index::class)->set('search', 'Camera')
-            ->assertViewHas('threads', fn ($rows) => $rows->pluck('id')->all() === ['listing-'.$conversation->id, $request->id])
-            ->set('threadSort', 'oldest')->assertViewHas('threads', fn ($rows) => $rows->first()['id'] === $request->id)
+            ->assertViewHas('threads', fn ($rows) => $rows->pluck('id')->all() === ['listing-'.$conversation->id, $otherRequest->id])
+            ->set('threadSort', 'oldest')->assertViewHas('threads', fn ($rows) => $rows->pluck('id')->all() === [$otherRequest->id, 'listing-'.$conversation->id])
             ->set('threadFilter', 'unread')->assertViewHas('threads', fn ($rows) => $rows->count() === 1 && $rows->first()['id'] === $request->id)
             ->set('threadFilter', 'listings')->assertViewHas('threads', fn ($rows) => $rows->count() === 1 && $rows->first()['id'] === 'listing-'.$conversation->id);
     }

@@ -116,9 +116,9 @@ class MarketplaceWorkflowSeederTest extends TestCase
         $this->actingAs($inquiry->renter)->withSession(['active_interface' => 'renter'])
             ->get(route('listings.show', $inquiry->listing))->assertOk()->assertSee('Photo credits');
         $this->get(route('listing-conversations.show', $inquiry))->assertOk()
-            ->assertSee('graduation portraits', false)->assertSee('Miguel Santos');
+            ->assertSee('graduation portraits', false)->assertSee($inquiry->owner->name);
         $this->actingAs($requestThread->renter)->get(route('rental-requests.chat', $requestThread))
-            ->assertOk()->assertSee('Gabriel Santos');
+            ->assertOk()->assertSee($requestThread->listing->owner->name);
 
         $returned = Rental::where('status', RentalStatus::Returned)->sole();
         $photo = $returned->beforeConditionRecord->photos()->sole();

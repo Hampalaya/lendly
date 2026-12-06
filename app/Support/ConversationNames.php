@@ -26,12 +26,8 @@ class ConversationNames
         ];
     }
 
-    public static function display(User $user, ?array $sampleNames = null): string
+    public static function display(User $user): string
     {
-        if (isset($sampleNames[$user->id])) {
-            return $sampleNames[$user->id];
-        }
-
         $name = trim(preg_replace('/[^\s<>]+@[^\s<>]+/u', '', $user->name) ?? '');
 
         return $name !== '' ? $name : __('Lendly member');

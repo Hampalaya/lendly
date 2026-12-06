@@ -3,8 +3,11 @@
 namespace App\Livewire\Messages\Concerns;
 
 use App\Models\ListingConversation;
+use App\Models\Message;
 use App\Models\RentalRequest;
+use App\Models\User;
 use App\Support\ConversationNames;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
@@ -30,84 +33,116 @@ trait ListsThreads
 
     protected function threadsForCurrentUser(): Collection
     {
-        $rentalThreads = RentalRequest::query()
-            ->where(function ($query) {
-                if (session('active_interface') === 'owner') {
-                    $query->whereHas('listing', fn ($q) => $q->where('owner_id', auth()->id()));
-                } elseif (session('active_interface') === 'renter') {
-                    $query->where('renter_id', auth()->id());
-                } else {
-                    $query->where('renter_id', auth()->id())
-                        ->orWhereHas('listing', fn ($q) => $q->where('owner_id', auth()->id()));
-                }
-            })
+        $member = auth()->user();
+        $latestMessage = fn ($query) => $query->reorder('created_at', 'desc')->orderByDesc('id')->limit(1);
+        $unreadMessages = fn ($query) => $query->where('receiver_id', $member->id)->whereNull('read_at');
+        $activity = fn ($thread) => [$thread['lastMessage']->created_at, $thread['lastMessage']->id];
+
+        $rentalThreads = $this->rentalRequestsFor($member)
             ->whereHas('messages')
-            // RentalRequest::messages() orders ascending by default (oldest
-            // first, for the chat thread view) — reorder() clears that
-            // before applying a descending order, otherwise the extra
-            // ORDER BY on the same column is a no-op and limit(1) grabs the
-            // oldest message. Ordered by id, not created_at, since two
-            // messages sent in the same second (routine in a fast test run,
-            // possible in production too) would otherwise tie and make the
-            // "latest" pick non-deterministic.
-            ->with(['listing.owner', 'renter', 'messages' => fn ($q) => $q->reorder('id', 'desc')->limit(1)])
+            ->with(['listing.owner', 'renter', 'messages' => $latestMessage])
+            ->withCount(['messages as unread_count' => $unreadMessages])
             ->get()
-            ->map(function (RentalRequest $rentalRequest) {
-                $otherParty = $rentalRequest->otherPartyFor(auth()->user());
+            ->map(fn (RentalRequest $rentalRequest) => [
+                'rentalRequest' => $rentalRequest,
+                'id' => $rentalRequest->id,
+                'url' => route('rental-requests.chat', $rentalRequest),
+                'listing' => $rentalRequest->listing,
+                'otherParty' => $rentalRequest->otherPartyFor($member),
+                'lastMessage' => $rentalRequest->messages->first(),
+                'unreadCount' => $rentalRequest->unread_count,
+            ]);
 
-                return [
-                    'rentalRequest' => $rentalRequest,
-                    'id' => $rentalRequest->id,
-                    'url' => route('rental-requests.chat', $rentalRequest),
-                    'listing' => $rentalRequest->listing,
-                    'otherParty' => $otherParty,
-                    'displayName' => ConversationNames::display($otherParty, $rentalRequest->conversation_names),
-                    'lastMessage' => $rentalRequest->messages->first(),
-                    'unreadCount' => $rentalRequest->messages()
-                        ->where('receiver_id', auth()->id())
-                        ->whereNull('read_at')
-                        ->count(),
-                ];
-            });
-
-        $listingThreads = ListingConversation::query()
-            ->where(function ($query) {
-                if (session('active_interface') === 'owner') {
-                    $query->where('owner_id', auth()->id());
-                } elseif (session('active_interface') === 'renter') {
-                    $query->where('renter_id', auth()->id());
-                } else {
-                    $query->where('renter_id', auth()->id())->orWhere('owner_id', auth()->id());
-                }
-            })
+        $listingThreads = $this->listingConversationsFor($member)
             ->whereHas('messages')
-            ->with(['listing', 'owner', 'renter', 'messages' => fn ($query) => $query->reorder('id', 'desc')->limit(1)])
-            ->withCount(['messages as unread_count' => fn ($query) => $query->where('receiver_id', auth()->id())->whereNull('read_at')])
+            ->with(['listing', 'owner', 'renter', 'messages' => $latestMessage])
+            ->withCount(['messages as unread_count' => $unreadMessages])
             ->get()
-            ->map(function (ListingConversation $conversation) {
-                $otherParty = $conversation->otherPartyFor(auth()->user());
+            ->map(fn (ListingConversation $conversation) => [
+                'listingConversation' => $conversation,
+                'id' => 'listing-'.$conversation->id,
+                'url' => route('listing-conversations.show', $conversation),
+                'listing' => $conversation->listing,
+                'otherParty' => $conversation->otherPartyFor($member),
+                'lastMessage' => $conversation->messages->first(),
+                'unreadCount' => $conversation->unread_count,
+            ]);
 
-                return [
-                    'listingConversation' => $conversation,
-                    'id' => 'listing-'.$conversation->id,
-                    'url' => route('listing-conversations.show', $conversation),
-                    'listing' => $conversation->listing,
-                    'otherParty' => $otherParty,
-                    'displayName' => ConversationNames::display($otherParty, $conversation->conversation_names),
-                    'lastMessage' => $conversation->messages->first(),
-                    'unreadCount' => $conversation->unread_count,
-                ];
-            });
+        $search = trim($this->search);
 
         return $rentalThreads->concat($listingThreads)
-            ->when(trim($this->search) !== '', fn ($threads) => $threads->filter(fn ($thread) => Str::contains($thread['displayName'].' '.$thread['listing']->name, trim($this->search), ignoreCase: true)))
-            ->filter(fn ($thread) => match ($this->threadFilter) {
-                'unread' => $thread['unreadCount'] > 0,
-                'rentals' => isset($thread['rentalRequest']),
-                'listings' => isset($thread['listingConversation']),
-                default => true,
+            ->filter(fn ($thread) => $thread['lastMessage'] !== null)
+            ->sortByDesc($activity)
+            ->groupBy('otherParty.id')
+            ->map(function (Collection $contexts) use ($search) {
+                $name = ConversationNames::display($contexts->first()['otherParty']);
+                $preview = $contexts
+                    ->filter(fn ($thread) => match ($this->threadFilter) {
+                        'unread' => $thread['unreadCount'] > 0,
+                        'rentals' => isset($thread['rentalRequest']),
+                        'listings' => isset($thread['listingConversation']),
+                        default => true,
+                    })
+                    ->first(fn ($thread) => $search === '' || Str::contains($name.' '.$thread['listing']->name, $search, ignoreCase: true));
+
+                return $preview ? array_replace($preview, [
+                    'displayName' => $name, 'unreadCount' => $contexts->sum('unreadCount'),
+                ]) : null;
             })
-            ->sortBy(fn ($thread) => [$thread['lastMessage']?->created_at?->format('Y-m-d H:i:s.u'), $thread['lastMessage']?->id, (string) $thread['id']], SORT_REGULAR, $this->threadSort !== 'oldest')
+            ->filter()
+            ->sortBy($activity, SORT_REGULAR, $this->threadSort !== 'oldest')
             ->values();
+    }
+
+    protected function messagesWith(User $contact): Collection
+    {
+        $member = auth()->user();
+        $rentalRequests = $this->rentalRequestsFor($member)
+            ->where(fn (Builder $query) => $query->where('renter_id', $contact->id)
+                ->orWhereRelation('listing', 'owner_id', $contact->id))
+            ->select('id');
+        $listingConversations = $this->listingConversationsFor($member)
+            ->where(fn (Builder $query) => $query->where('renter_id', $contact->id)->orWhere('owner_id', $contact->id))
+            ->select('id');
+
+        $participants = [$member->id, $contact->id];
+        $messages = Message::query()
+            ->whereIn('sender_id', $participants)
+            ->whereIn('receiver_id', $participants)
+            ->whereColumn('sender_id', '!=', 'receiver_id')
+            ->where(fn (Builder $query) => $query->whereIn('listing_conversation_id', $listingConversations)
+                ->orWhere(fn (Builder $query) => $query->whereNull('listing_conversation_id')
+                    ->whereIn('rental_request_id', $rentalRequests)));
+
+        (clone $messages)->where('receiver_id', $member->id)->whereNull('read_at')->update(['read_at' => now()]);
+
+        return $messages->with(['rentalRequest.listing', 'listingConversation.listing'])
+            ->orderBy('created_at')->orderBy('id')->get();
+    }
+
+    private function rentalRequestsFor(User $member): Builder
+    {
+        return RentalRequest::query()->where(function (Builder $query) use ($member) {
+            if (session('active_interface') !== 'owner') {
+                $query->where('renter_id', $member->id);
+            }
+
+            if (session('active_interface') !== 'renter') {
+                $query->orWhereRelation('listing', 'owner_id', $member->id);
+            }
+        });
+    }
+
+    private function listingConversationsFor(User $member): Builder
+    {
+        return ListingConversation::query()->where(function (Builder $query) use ($member) {
+            if (session('active_interface') !== 'owner') {
+                $query->where('renter_id', $member->id);
+            }
+
+            if (session('active_interface') !== 'renter') {
+                $query->orWhere('owner_id', $member->id);
+            }
+        });
     }
 }
