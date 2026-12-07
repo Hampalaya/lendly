@@ -7,6 +7,7 @@ use App\Models\Listing;
 use App\Models\RentalRequest;
 use App\Models\User;
 use App\Support\AccountLockout;
+use App\Support\ConversationNames;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Handler\MockHandler;
@@ -238,6 +239,40 @@ class GoogleAuthenticationTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
         $this->assertSame('Saved Name', $user->fresh()->name);
+    }
+
+    public function test_google_name_changes_sync_to_messages_on_sign_in(): void
+    {
+        $user = User::factory()->identityVerified()->create([
+            'email' => 'testmember@gmail.com',
+            'name' => 'Saved Full Name',
+            'google_id' => 'google-123',
+        ]);
+        $state = $this->begin();
+        $this->profile(['name' => 'First Google Name']);
+
+        $this->finishOAuth($state)->assertRedirect(url('/auth/google/interface'));
+        $this->assertSame('First Google Name', ConversationNames::display($user->refresh()));
+
+        $user->update(['chat_display_name' => 'Custom Chat Name']);
+        Auth::logout();
+        $state = $this->begin();
+        $this->profile(['name' => 'Updated Google Name']);
+
+        $this->finishOAuth($state)->assertRedirect(url('/auth/google/interface'));
+        $this->assertSame('Custom Chat Name', ConversationNames::display($user->refresh()));
+        $user->update(['chat_display_name' => null]);
+        $this->assertSame('Updated Google Name', ConversationNames::display($user->fresh()));
+
+        Auth::logout();
+        $state = $this->begin();
+        $this->profile(['name' => 'testmember@gmail.com']);
+
+        $this->finishOAuth($state)->assertRedirect(url('/auth/google/interface'));
+        $user->refresh();
+        $this->assertSame('Updated Google Name', ConversationNames::display($user));
+        $this->assertSame('Saved Full Name', $user->name);
+        $this->assertTrue($user->hasVerifiedIdentity());
     }
 
     #[DataProvider('invalidProfiles')]

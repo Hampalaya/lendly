@@ -20,6 +20,7 @@ class ProfileTest extends TestCase
 
         $response
             ->assertOk()
+            ->assertSee('Chat display name')
             ->assertSeeVolt('profile.update-profile-information-form')
             ->assertSeeVolt('profile.update-password-form')
             ->assertSeeVolt('profile.delete-user-form');
@@ -63,6 +64,39 @@ class ProfileTest extends TestCase
             ->assertNoRedirect();
 
         $this->assertNotNull($user->refresh()->email_verified_at);
+    }
+
+    public function test_chat_display_name_can_be_edited_and_cleared_without_resetting_verification(): void
+    {
+        $user = User::factory()->identityVerified()->create([
+            'name' => 'Verified Full Name',
+            'google_id' => 'verified-google-member',
+        ]);
+        $component = Volt::actingAs($user)->test('profile.update-profile-information-form');
+        $component->set('chat_display_name', '  Jamie  ')->call('updateProfileInformation')->assertHasNoErrors();
+
+        $user->refresh();
+        $this->assertSame('Jamie', $user->chat_display_name);
+        $this->assertSame('Verified Full Name', $user->name);
+        $this->assertSame('verified-google-member', $user->google_id);
+        $this->assertTrue($user->hasVerifiedIdentity());
+
+        $component->set('chat_display_name', '   ')->call('updateProfileInformation')->assertHasNoErrors();
+
+        $this->assertNull($user->refresh()->chat_display_name);
+        $this->assertTrue($user->hasVerifiedIdentity());
+    }
+
+    public function test_chat_display_name_rejects_an_email_address(): void
+    {
+        $user = User::factory()->create();
+
+        Volt::actingAs($user)->test('profile.update-profile-information-form')
+            ->set('chat_display_name', 'Jamie example@example.com')
+            ->call('updateProfileInformation')
+            ->assertHasErrors('chat_display_name');
+
+        $this->assertNull($user->fresh()->chat_display_name);
     }
 
     public function test_existing_non_gmail_email_can_be_kept_when_updating_the_profile(): void
@@ -132,7 +166,7 @@ class ProfileTest extends TestCase
 
     public function test_user_can_delete_their_account(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['chat_display_name' => 'Former Chat Name']);
 
         $this->actingAs($user);
 
@@ -148,6 +182,7 @@ class ProfileTest extends TestCase
         $this->assertNull(User::find($user->id));
         $this->assertSoftDeleted($user);
         $this->assertSame('Deleted account', $user->fresh()->name);
+        $this->assertNull($user->fresh()->chat_display_name);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

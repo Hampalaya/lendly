@@ -41,6 +41,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 ];
                 if ($user->wasChanged('email')) {
                     $clearedIdentity['google_id'] = null;
+                    $clearedIdentity['google_display_name'] = null;
                 }
                 // Clear persisted verification even when this profile was loaded before another request verified it.
                 $user->newQuery()->whereKey($user->id)->update($clearedIdentity);
@@ -63,6 +64,7 @@ class User extends Authenticatable implements MustVerifyEmail
             $user->cartItems()->delete();
             $user->forceFill([
                 'name' => 'Deleted account',
+                'chat_display_name' => null,
                 'email' => 'deleted-'.Str::uuid().'@example.invalid',
                 'password' => Str::random(64),
                 'phone' => null,
@@ -75,6 +77,7 @@ class User extends Authenticatable implements MustVerifyEmail
                 'identity_verification_environment' => null,
                 'status' => UserStatus::Suspended,
                 'google_id' => null,
+                'google_display_name' => null,
                 'suspended_at' => now(),
                 'suspension_reason' => null,
             ])->save();
@@ -130,6 +133,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name',
+        'chat_display_name',
         'email',
         'password',
         'role',
@@ -148,6 +152,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $hidden = [
         'google_id',
+        'google_display_name',
         'password',
         'remember_token',
         'identity_verified_at',

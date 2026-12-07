@@ -2,6 +2,7 @@
 
 use App\Rules\GmailAddress;
 use App\Support\AuthEmail;
+use App\Support\ConversationNames;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
@@ -15,6 +16,7 @@ new class extends Component
     use WithFileUploads;
 
     public string $name = '';
+    public ?string $chat_display_name = null;
     public string $email = '';
     public string $phone = '';
     public string $address = '';
@@ -27,6 +29,7 @@ new class extends Component
     public function mount(): void
     {
         $this->name = Auth::user()->name;
+        $this->chat_display_name = Auth::user()->chat_display_name;
         $this->email = Auth::user()->email;
         $this->phone = Auth::user()->phone ?? '';
         $this->address = Auth::user()->address ?? '';
@@ -39,12 +42,17 @@ new class extends Component
     {
         $user = Auth::user();
         $this->email = trim($this->email);
+        $chatName = trim($this->chat_display_name ?? '');
+        $this->chat_display_name = $chatName === '' ? null : $chatName;
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
+            'chat_display_name' => ['nullable', 'string', 'max:255', 'not_regex:'.ConversationNames::EMAIL_PATTERN],
             'email' => ['bail', 'required', 'string', 'email', 'max:255', ...($this->email === $user->email ? [] : [new GmailAddress($user->id)])],
             'phone' => ['nullable', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:255'],
+        ], [
+            'chat_display_name.not_regex' => 'Use a name without an email address.',
         ]);
 
         if ($this->email !== $user->email) {
@@ -257,6 +265,12 @@ new class extends Component
                     <label for="address" class="block text-sm font-semibold text-slate-700">Address <span class="font-normal text-slate-500">(optional)</span></label>
                     <input wire:model="address" id="address" name="address" type="text" autocomplete="street-address" class="profile-input" />
                     <x-input-error :messages="$errors->get('address')" class="mt-2" />
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="chat-display-name" class="block text-sm font-semibold text-slate-700">Chat display name <span class="font-normal text-slate-500">(optional)</span></label>
+                    <input wire:model="chat_display_name" id="chat-display-name" name="chat_display_name" type="text" maxlength="255" autocomplete="nickname" aria-describedby="chat-display-name-help" class="profile-input" />
+                    <p id="chat-display-name-help" class="mt-2 text-sm text-slate-600">Shown in Messages. Leave blank to use your Google name when available, or your Lendly full name.</p>
+                    <x-input-error :messages="$errors->get('chat_display_name')" class="mt-2" />
                 </div>
             </div>
             @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! auth()->user()->hasVerifiedEmail())

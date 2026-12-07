@@ -8,6 +8,7 @@ use App\Livewire\Actions\Logout;
 use App\Models\User;
 use App\Support\AccountLockout;
 use App\Support\AuthEmail;
+use App\Support\ConversationNames;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -138,14 +139,20 @@ class GoogleAuthController extends Controller
                                 ->where('user_id', $user->id)->delete();
                         }
                     }
-                    $user->forceFill(['google_id' => $id])->save();
                 } else {
                     $user = new User;
                     $user->forceFill([
                         'name' => trim($name ?? '') ?: 'Google member', 'email' => $email,
-                        'email_verified_at' => now(), 'google_id' => $id, 'password' => Str::random(64),
-                    ])->save();
+                        'email_verified_at' => now(), 'password' => Str::random(64),
+                    ]);
                 }
+                $user->google_id = $id;
+                $googleName = ConversationNames::withoutEmail($name);
+                if ($googleName !== null) {
+                    $user->google_display_name = $googleName;
+                }
+                $user->save();
+
                 $user = User::withTrashed()->whereKey($user->id)->lockForUpdate()->firstOrFail();
                 if ($user->google_id !== $id || AuthEmail::normalize($user->email) !== $email) {
                     throw $this->rejected();

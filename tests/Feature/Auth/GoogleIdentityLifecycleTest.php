@@ -31,11 +31,12 @@ class GoogleIdentityLifecycleTest extends TestCase
     {
         $user = User::factory()->create();
         $staleProfile = $user->fresh();
-        $user->forceFill(['google_id' => 'previous-google-owner'])->save();
+        $user->forceFill(['google_id' => 'previous-google-owner', 'google_display_name' => 'Previous Google Name'])->save();
 
         $staleProfile->update(['email' => 'changedaddress@gmail.com']);
 
-        $this->assertNull($user->fresh()->google_id);
+        $this->assertNull($user->refresh()->google_id);
+        $this->assertNull($user->google_display_name);
     }
 
     public function test_correcting_the_legal_name_keeps_the_same_google_link(): void
@@ -51,11 +52,13 @@ class GoogleIdentityLifecycleTest extends TestCase
     public function test_closing_the_account_removes_its_google_identifier(): void
     {
         $user = User::factory()->create();
-        $user->forceFill(['google_id' => 'closed-google-account'])->save();
+        $user->forceFill(['google_id' => 'closed-google-account', 'google_display_name' => 'Closed Google Name'])->save();
 
         $user->closeAccount();
 
-        $this->assertNull(User::withTrashed()->findOrFail($user->id)->google_id);
+        $closedAccount = User::withTrashed()->findOrFail($user->id);
+        $this->assertNull($closedAccount->google_id);
+        $this->assertNull($closedAccount->google_display_name);
         $this->assertSoftDeleted($user);
     }
 

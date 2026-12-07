@@ -6,6 +6,8 @@ use App\Models\User;
 
 class ConversationNames
 {
+    public const EMAIL_PATTERN = '/[^\s<>]+@[^\s<>]+/u';
+
     public static function filipinoName(int $number): string
     {
         $first = ['Miguel', 'Sofia', 'Gabriel', 'Isabella', 'Joshua', 'Andrea', 'Paolo', 'Camille', 'Rafael', 'Bianca'];
@@ -28,8 +30,16 @@ class ConversationNames
 
     public static function display(User $user): string
     {
-        $name = trim(preg_replace('/[^\s<>]+@[^\s<>]+/u', '', $user->name) ?? '');
+        return self::withoutEmail($user->chat_display_name)
+            ?? self::withoutEmail($user->google_display_name)
+            ?? self::withoutEmail($user->name)
+            ?? __('Lendly member');
+    }
 
-        return $name !== '' ? $name : __('Lendly member');
+    public static function withoutEmail(?string $name): ?string
+    {
+        $name = trim(preg_replace(self::EMAIL_PATTERN, '', $name ?? '') ?? '');
+
+        return $name !== '' ? $name : null;
     }
 }

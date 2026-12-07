@@ -188,6 +188,34 @@ class MessagesInboxTest extends TestCase
         $this->assertSame(['listing-'.$conversation->id], $rentalChat->viewData('threads')->pluck('id')->all());
     }
 
+    public function test_custom_and_google_display_names_appear_in_the_inbox_and_header_and_can_be_searched(): void
+    {
+        $owner = User::factory()->create([
+            'name' => 'Owner Profile Name',
+            'chat_display_name' => 'Jamie',
+            'google_id' => 'verified-google-owner',
+            'google_display_name' => 'Owner Google Name',
+        ]);
+        $renter = User::factory()->create();
+        $request = $this->requestFor($owner, $renter, $this->listingFor($owner));
+        $request->messages()->create([
+            'sender_id' => $owner->id, 'receiver_id' => $renter->id, 'body' => 'Pickup details',
+        ]);
+        $this->withSession(['active_interface' => 'renter']);
+
+        Livewire::actingAs($renter)->test(MessagesIndex::class)
+            ->set('search', 'Jamie')->assertSee('Jamie')->assertSee('Pickup details');
+        Livewire::actingAs($renter)->test(MessagesShow::class, ['rentalRequest' => $request])
+            ->assertSee('Jamie')->assertDontSee('Owner Google Name')->assertDontSee('Owner Profile Name');
+
+        $owner->update(['chat_display_name' => null]);
+
+        Livewire::actingAs($renter)->test(MessagesIndex::class)
+            ->set('search', 'Owner Google Name')->assertSee('Owner Google Name')->assertSee('Pickup details');
+        Livewire::actingAs($renter)->test(MessagesShow::class, ['rentalRequest' => $request])
+            ->assertSee('Owner Google Name')->assertDontSee('Jamie');
+    }
+
     public function test_unread_count_per_thread_is_correct(): void
     {
         $owner = User::factory()->create();
